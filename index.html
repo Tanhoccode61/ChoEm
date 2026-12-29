@@ -1,0 +1,2646 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Một chiếc Locket, hai múi giờ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@1,500;1,600&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #0b1020;
+      font-family: 'Be Vietnam Pro', 'Segoe UI', system-ui, Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Locked 16:9 Chrome-safe stage */
+    #filmStage {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      width: min(100vw, calc(100vh * 16 / 9));
+      width: min(100vw, calc(100dvh * 16 / 9));
+      height: auto;
+      max-width: 100vw;
+      max-height: 100vh;
+      max-height: 100dvh;
+      overflow: hidden;
+      container-type: inline-size;
+      background: #0b1020;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.8);
+      border-radius: 4px;
+    }
+
+    /* Layer A: Pure SVG artwork — NO CSS filter on <svg> */
+    svg#film {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .serif-title { font-family: 'Lora', Georgia, serif; font-style: italic; }
+    .outline-soft { stroke: #241c28; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* =====================================================================
+       Layer B: HTML/CSS RESPONSIVE OVERLAY (#uiLayer) — ZERO CLIPPING EVER
+       ===================================================================== */
+    #uiLayer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      overflow: hidden;
+      font-family: 'Be Vietnam Pro', 'Segoe UI', system-ui, Arial, sans-serif;
+    }
+
+    /* Subtitle bar */
+    #subtitleBar {
+      position: absolute;
+      bottom: 3%;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 88%;
+      width: fit-content;
+      padding: 0.65cqw 1.8cqw;
+      border-radius: 1.6cqw;
+      background: rgba(7, 10, 18, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+      font-size: clamp(10px, 1.32cqw, 21px);
+      font-weight: 500;
+      line-height: 1.38;
+      text-align: center;
+      white-space: normal;
+      overflow-wrap: break-word;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+    }
+
+    /* Speech bubbles */
+    .speech-bubble {
+      position: absolute;
+      left: 29%;
+      bottom: 59.5%;
+      transform: translateX(-50%);
+      max-width: 30%;
+      width: fit-content;
+      padding: 0.65cqw 1.35cqw;
+      border-radius: 1.3cqw;
+      background: #fffaf3;
+      color: #261e2b;
+      font-size: clamp(9.5px, 1.18cqw, 19px);
+      font-weight: 600;
+      line-height: 1.35;
+      text-align: center;
+      white-space: normal;
+      overflow-wrap: break-word;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+      opacity: 0;
+    }
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -0.65cqw;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 0.55cqw solid transparent;
+      border-right: 0.55cqw solid transparent;
+      border-top: 0.7cqw solid #fffaf3;
+    }
+    #boyBubble { border: 2px solid #e7d9cc; }
+    #girlBubble { border: 2px solid #ebd5d8; left: 71%; }
+
+    /* Scene 1 Pre-invite cards */
+    .social-card {
+      position: absolute;
+      left: 57%;
+      top: 16%;
+      transform: translateX(-50%);
+      width: 20cqw;
+      padding: 0.95cqw 1.05cqw;
+      border-radius: 1.4cqw;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.48);
+      opacity: 0;
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
+
+    #fbProfileCard {
+      background: #18191a;
+      border: 2px solid #3a3b3c;
+      padding: 0;
+      overflow: hidden;
+    }
+    .fb-banner {
+      height: 4.1cqw;
+      background: rgba(24, 119, 242, 0.92);
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      padding: 0.65cqw;
+    }
+    .fb-f-badge {
+      width: 1.5cqw;
+      height: 1.5cqw;
+      border-radius: 999px;
+      background: #fff;
+      color: #1877f2;
+      font-weight: 800;
+      font-size: clamp(8px, 1cqw, 16px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .fb-avatar-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: -1.8cqw;
+      position: relative;
+      z-index: 2;
+    }
+    .card-avatar {
+      width: 3.6cqw;
+      height: 3.6cqw;
+      border-radius: 999px;
+      display: block;
+    }
+    .fb-body {
+      padding: 0.5cqw 0.95cqw 0.95cqw;
+      text-align: center;
+    }
+    .fb-name {
+      color: #e4e6eb;
+      font-size: clamp(8px, 0.94cqw, 15px);
+      font-weight: 700;
+      margin-bottom: 0.6cqw;
+    }
+    .fb-lock-box {
+      padding: 0.55cqw 0.65cqw;
+      border-radius: 0.8cqw;
+      background: #242526;
+      border: 1.5px dashed #4b5563;
+      color: #94a3b8;
+      font-size: clamp(7.5px, 0.78cqw, 12.5px);
+      font-weight: 500;
+      line-height: 1.35;
+      margin-bottom: 0.55cqw;
+    }
+    .fb-tag-pill {
+      display: inline-block;
+      padding: 0.28cqw 0.8cqw;
+      border-radius: 999px;
+      background: #2c2d2f;
+      color: #94a3b8;
+      font-size: clamp(7px, 0.72cqw, 11.5px);
+      font-weight: 500;
+    }
+
+    #igProfileCard {
+      background: #121216;
+      border: 2px solid #e1306c;
+    }
+    .ig-brand {
+      color: #f8fafc;
+      font-size: clamp(8px, 0.84cqw, 13.5px);
+      font-weight: 700;
+      margin-bottom: 0.65cqw;
+    }
+    .ig-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75cqw;
+      margin-bottom: 0.8cqw;
+    }
+    .ig-ring {
+      padding: 0.18cqw;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f56040, #e1306c, #c13584);
+      flex-shrink: 0;
+    }
+    .ig-name {
+      color: #f8fafc;
+      font-size: clamp(8px, 0.92cqw, 15px);
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .ig-emoji {
+      color: #cbd5e1;
+      font-size: clamp(7.5px, 0.82cqw, 13px);
+      margin-top: 0.15cqw;
+    }
+    #igBioLink {
+      display: block;
+      text-align: center;
+      padding: 0.55cqw 0.6cqw;
+      border-radius: 0.9cqw;
+      background: rgba(251, 191, 36, 0.16);
+      border: 2px solid #fbbf24;
+      color: #fde047;
+      font-size: clamp(7.5px, 0.86cqw, 14px);
+      font-weight: 700;
+      margin-bottom: 0.75cqw;
+    }
+    .ig-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.45cqw;
+    }
+    .ig-tile {
+      height: 2.35cqw;
+      border-radius: 0.45cqw;
+      background: #232533;
+    }
+
+    #locketAddCard {
+      background: #161822;
+      border: 2.5px solid #fbbf24;
+      text-align: center;
+      padding: 1.1cqw 1cqw;
+    }
+    .lk-add-avatar {
+      width: 4.1cqw;
+      height: 4.1cqw;
+      margin: 0 auto 0.65cqw;
+      border-radius: 999px;
+      border: 2.5px solid #fbbf24;
+      overflow: hidden;
+    }
+    .lk-add-title {
+      color: #fef3c7;
+      font-size: clamp(8px, 0.94cqw, 15px);
+      font-weight: 700;
+      margin-bottom: 0.85cqw;
+    }
+    #locketAddBtn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.58cqw 1.35cqw;
+      border-radius: 999px;
+      background: #fbbf24;
+      color: #1e293b;
+      font-size: clamp(8px, 0.96cqw, 15.5px);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    #locketBtnRipple {
+      position: absolute;
+      inset: -0.2cqw;
+      border-radius: 999px;
+      border: 3px solid #fde047;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Thought bubble */
+    #hesitateThought {
+      position: absolute;
+      left: 35%;
+      top: 17%;
+      transform: translateX(-50%);
+      padding: 0.6cqw 1.25cqw;
+      border-radius: 999px;
+      background: #fffaf3;
+      border: 2px solid #e2d9ce;
+      color: #334155;
+      font-size: clamp(8.5px, 0.98cqw, 16px);
+      font-weight: 600;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+    }
+    #hesitateThought::before,
+    #hesitateThought::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      background: #fffaf3;
+    }
+    #hesitateThought::before { width: 0.9cqw; height: 0.9cqw; bottom: -1.15cqw; right: 2.3cqw; }
+    #hesitateThought::after { width: 0.55cqw; height: 0.55cqw; bottom: -2.0cqw; right: 1.65cqw; }
+
+    /* Locket notification */
+    #locketNotif {
+      position: absolute;
+      left: 65%;
+      top: 7%;
+      transform: translateX(-50%);
+      width: 24cqw;
+      max-width: 36%;
+      padding: 0.7cqw 1.0cqw;
+      border-radius: 1.35cqw;
+      background: rgba(22, 26, 40, 0.94);
+      border: 2.2px solid #fbbf24;
+      display: flex;
+      align-items: center;
+      gap: 0.8cqw;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+    }
+    .notif-icon {
+      width: 2.8cqw;
+      height: 2.8cqw;
+      border-radius: 0.85cqw;
+      background: #f59e0b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .notif-brand {
+      color: #fde68a;
+      font-size: clamp(7px, 0.78cqw, 12.5px);
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .notif-msg {
+      color: #f8fafc;
+      font-size: clamp(8.5px, 1cqw, 16px);
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    /* Polaroid Matcha cards */
+    .matcha-card {
+      position: absolute;
+      top: 14%;
+      transform: translateX(-50%);
+      width: 12.2cqw;
+      padding: 0.6cqw 0.6cqw 0.75cqw;
+      border-radius: 1.45cqw;
+      background: #1e293b;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.46);
+      text-align: center;
+      opacity: 0;
+    }
+    #locketCard1 { left: 40%; border: 3px solid #fbbf24; }
+    #locketCard2 { left: 50%; border: 3px solid #f472b6; }
+    .matcha-photo {
+      width: 100%;
+      aspect-ratio: 1.1;
+      border-radius: 0.95cqw;
+      overflow: hidden;
+      margin-bottom: 0.5cqw;
+    }
+    .matcha-caption {
+      font-size: clamp(7.5px, 0.84cqw, 13.5px);
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    /* First Catch-up Chat & Locket Chat — strictly in upper-middle safe corridor */
+    .chat-stack {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      opacity: 0;
+    }
+    #firstCatchupLayer { top: 7%; gap: 0.72cqw; }
+    #locketChatLayer { top: 5.5%; gap: 0.65cqw; }
+
+    .chat-badge {
+      align-self: center;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45cqw;
+      padding: 0.38cqw 1.05cqw;
+      border-radius: 999px;
+      background: rgba(22, 26, 40, 0.92);
+      border: 2px solid #fbbf24;
+      color: #fef08a;
+      font-size: clamp(7.5px, 0.86cqw, 14px);
+      font-weight: 700;
+      margin-bottom: 0.15cqw;
+    }
+    .chat-pill {
+      max-width: 82%;
+      width: fit-content;
+      padding: 0.52cqw 1.15cqw;
+      border-radius: 999px;
+      font-size: clamp(8.5px, 0.98cqw, 16px);
+      font-weight: 600;
+      line-height: 1.35;
+      white-space: normal;
+      overflow-wrap: break-word;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.34);
+      opacity: 0;
+    }
+    .chat-pill.boy {
+      align-self: flex-start;
+      background: #fffaf3;
+      border: 2px solid #fbbf24;
+      color: #261e2b;
+    }
+    .chat-pill.girl {
+      align-self: flex-end;
+      background: #f43f5e;
+      border: 2px solid #fda4af;
+      color: #ffffff;
+    }
+
+    /* TikTok Layer */
+    #tiktokLayer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #tiktokHeaderCard {
+      position: absolute;
+      left: 50%;
+      top: 5.5%;
+      transform: translateX(-50%);
+      padding: 0.5cqw 0.85cqw;
+      border-radius: 1.45cqw;
+      background: #11131a;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      gap: 0.8cqw;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.44);
+    }
+    .tt-logo {
+      position: relative;
+      width: 2.2cqw;
+      height: 2.2cqw;
+      border-radius: 999px;
+      background: #1e2230;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(10px, 1.25cqw, 20px);
+      font-weight: 800;
+      color: #25f4ee;
+      text-shadow: 1.5px 1.5px 0 rgba(254, 44, 85, 0.85);
+    }
+    #ttFollowBtn {
+      padding: 0.42cqw 1.0cqw;
+      border-radius: 999px;
+      background: #fe2c55;
+      color: #ffffff;
+      font-size: clamp(8px, 0.9cqw, 14.5px);
+      font-weight: 700;
+      transition: background-color 0.25s ease;
+      white-space: nowrap;
+    }
+    #ttStreakBadge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35cqw;
+      padding: 0.32cqw 0.85cqw;
+      border-radius: 999px;
+      background: rgba(251, 146, 60, 0.16);
+      border: 2px solid #fb923c;
+      color: #fde047;
+      font-size: clamp(8.5px, 1.08cqw, 17px);
+      font-weight: 700;
+      opacity: 0;
+    }
+    #ttVideoCard {
+      position: absolute;
+      left: 50%;
+      top: 20%;
+      transform: translateX(-50%);
+      width: 8.6cqw;
+      padding: 0.5cqw 0.5cqw 0.65cqw;
+      border-radius: 1.15cqw;
+      background: #141722;
+      border: 2px solid #25f4ee;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      text-align: center;
+      opacity: 0;
+    }
+    .tt-video-thumb {
+      width: 100%;
+      aspect-ratio: 0.82;
+      border-radius: 0.75cqw;
+      background: #272c40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.4cqw;
+    }
+    .tt-video-cap {
+      color: #e2e8f0;
+      font-size: clamp(7px, 0.76cqw, 12px);
+      font-weight: 600;
+    }
+    #ttChatStack {
+      position: absolute;
+      left: 50%;
+      top: 18%;
+      transform: translateX(-50%);
+      width: 48%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.68cqw;
+    }
+    .tt-pill {
+      max-width: 84%;
+      width: fit-content;
+      padding: 0.48cqw 1.1cqw;
+      border-radius: 999px;
+      font-size: clamp(8px, 0.94cqw, 15px);
+      font-weight: 600;
+      line-height: 1.35;
+      white-space: normal;
+      opacity: 0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.34);
+    }
+    #ttChat1 { align-self: flex-start; background: rgba(37, 244, 238, 0.92); color: #0f172a; font-weight: 700; }
+    #ttChat2 { align-self: flex-end; background: rgba(254, 44, 85, 0.92); color: #ffffff; }
+    #ttChat3 { align-self: center; background: #1e293b; border: 1.5px solid rgba(255, 255, 255, 0.22); color: #f8fafc; font-weight: 500; }
+
+    /* Scene 9 Confession Layer */
+    #confessLayer {
+      position: absolute;
+      left: 50%;
+      top: 11%;
+      transform: translateX(-50%);
+      width: 58%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.1cqw;
+    }
+    #typingBubble {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 0.65cqw 1.35cqw;
+      border-radius: 999px;
+      background: rgba(255, 250, 243, 0.94);
+      display: flex;
+      align-items: center;
+      gap: 0.48cqw;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+    }
+    .tdot {
+      width: 0.55cqw;
+      height: 0.55cqw;
+      border-radius: 999px;
+      background: #64748b;
+    }
+    #confessMsgBoy {
+      max-width: 100%;
+      padding: 0.85cqw 1.85cqw;
+      border-radius: 999px;
+      background: #fffaf3;
+      border: 2.5px solid #fbbf24;
+      color: #261e2b;
+      font-size: clamp(10px, 1.3cqw, 21px);
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.35;
+      white-space: normal;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+      opacity: 0;
+    }
+    #confessMsgGirl {
+      max-width: 100%;
+      padding: 0.8cqw 2.0cqw;
+      border-radius: 999px;
+      background: #f43f5e;
+      border: 2.5px solid #fda4af;
+      color: #ffffff;
+      font-size: clamp(10px, 1.36cqw, 22px);
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.35;
+      white-space: normal;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+      opacity: 0;
+    }
+
+    /* =====================================================================
+       DISCREET MUSIC TRIGGER & FROSTED-GLASS SELECTOR PANEL
+       ===================================================================== */
+    #musicTrigger {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #fef3c7;
+      font-size: 17px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0.16;
+      transition: opacity 0.35s ease, transform 0.25s ease, background 0.25s ease;
+      z-index: 90;
+    }
+    #musicTrigger:hover,
+    #musicTrigger:focus-visible,
+    #musicTrigger.active {
+      opacity: 0.96;
+      background: rgba(15, 23, 42, 0.85);
+      transform: scale(1.06);
+    }
+
+    #musicPanel {
+      position: fixed;
+      right: 18px;
+      bottom: 66px;
+      width: min(320px, calc(100vw - 36px));
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(12, 18, 34, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      color: #f1f5f9;
+      font-size: 12.5px;
+      opacity: 0;
+      transform: translateY(10px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.26s ease, transform 0.26s ease;
+      z-index: 95;
+    }
+    #musicPanel.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .mp-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .mp-title { font-weight: 700; font-size: 13.5px; color: #fde68a; letter-spacing: 0.2px; }
+    .mp-play-btn {
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fef3c7;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mp-play-btn:hover { background: rgba(251, 191, 36, 0.32); }
+    .mp-section { margin-bottom: 12px; }
+    .mp-label { font-size: 11px; color: #94a3b8; font-weight: 600; margin-bottom: 6px; display: block; text-transform: uppercase; letter-spacing: 0.4px; }
+    .mp-tracks { display: flex; flex-direction: column; gap: 5px; }
+    .mp-track-btn {
+      width: 100%;
+      text-align: left;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+      color: #e2e8f0;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mp-track-btn:hover { background: rgba(255, 255, 255, 0.09); }
+    .mp-track-btn.selected {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fef3c7;
+      font-weight: 600;
+    }
+    .mp-upload-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px dashed rgba(148, 163, 184, 0.5);
+      background: rgba(30, 41, 59, 0.55);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .mp-upload-label:hover { border-color: #fde68a; background: rgba(30, 41, 59, 0.8); }
+    #audioFileInput { display: none; }
+    .mp-file-name {
+      margin-top: 5px;
+      font-size: 11px;
+      color: #a7f3d0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: none;
+    }
+    .mp-url-row { display: flex; gap: 6px; }
+    .mp-url-input {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 9px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(15, 23, 42, 0.7);
+      color: #f8fafc;
+      font-size: 11.5px;
+      outline: none;
+    }
+    .mp-url-input:focus { border-color: #fbbf24; }
+    .mp-url-btn {
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: none;
+      background: #fbbf24;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .mp-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .mp-slider { flex: 1; accent-color: #fbbf24; cursor: pointer; }
+    .mp-toggle { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #cbd5e1; cursor: pointer; white-space: nowrap; }
+    .mp-tip {
+      margin-top: 8px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 10.5px;
+      line-height: 1.45;
+      color: #94a3b8;
+    }
+    .mp-tip code { color: #fde68a; font-family: monospace; }
+  </style>
+</head>
+<body>
+
+  <!-- Locked 16:9 Stage -->
+  <div id="filmStage">
+    <!-- Pure Vector SVG Film Artwork -->
+    <svg id="film" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="filmGrain" x="0%" y="0%" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="2" stitchTiles="stitch" result="noise" />
+          <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.032 0" in="noise" />
+        </filter>
+        <filter id="fgBlur" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="3.2" />
+        </filter>
+        <filter id="glowSoft" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="5.5" result="blur" />
+          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+
+        <!-- SKY GRADIENTS (12H OPPOSITE PHASES) -->
+        <linearGradient id="skyDay" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#48a4eb" />
+          <stop offset="52%" stop-color="#a8dcfa" />
+          <stop offset="84%" stop-color="#f6f3e6" />
+          <stop offset="100%" stop-color="#fde3c2" />
+        </linearGradient>
+        <linearGradient id="skySunset" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3e2763" />
+          <stop offset="38%" stop-color="#a64d79" />
+          <stop offset="72%" stop-color="#f08264" />
+          <stop offset="100%" stop-color="#fcd38d" />
+        </linearGradient>
+        <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#060b1c" />
+          <stop offset="55%" stop-color="#111c3d" />
+          <stop offset="100%" stop-color="#223261" />
+        </linearGradient>
+        <linearGradient id="skySunrise" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#6b84c2" />
+          <stop offset="44%" stop-color="#cbb0d6" />
+          <stop offset="76%" stop-color="#f8cbbd" />
+          <stop offset="100%" stop-color="#fef0cc" />
+        </linearGradient>
+
+        <!-- ROOMS & DESKS -->
+        <linearGradient id="wallVNBase" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#454a61" />
+          <stop offset="100%" stop-color="#2a2d3d" />
+        </linearGradient>
+        <linearGradient id="wallChiBase" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#524652" />
+          <stop offset="100%" stop-color="#312836" />
+        </linearGradient>
+        <linearGradient id="deskWoodDark" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#785644" />
+          <stop offset="100%" stop-color="#463026" />
+        </linearGradient>
+        <linearGradient id="deskWoodLight" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#b9967e" />
+          <stop offset="100%" stop-color="#7e6150" />
+        </linearGradient>
+        <linearGradient id="worldSeam" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#090d1a" stop-opacity="0" />
+          <stop offset="42%" stop-color="#1e2438" stop-opacity="0.32" />
+          <stop offset="50%" stop-color="#fef3c7" stop-opacity="0.26" />
+          <stop offset="58%" stop-color="#1e2438" stop-opacity="0.32" />
+          <stop offset="100%" stop-color="#090d1a" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="sunBeamL" x1="0" y1="0" x2="0.65" y2="1">
+          <stop offset="0%" stop-color="#fffdf0" stop-opacity="0.42" />
+          <stop offset="55%" stop-color="#fef08a" stop-opacity="0.14" />
+          <stop offset="100%" stop-color="#fef08a" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="sunBeamR" x1="1" y1="0" x2="0.35" y2="1">
+          <stop offset="0%" stop-color="#fffdf0" stop-opacity="0.4" />
+          <stop offset="55%" stop-color="#fef08a" stop-opacity="0.13" />
+          <stop offset="100%" stop-color="#fef08a" stop-opacity="0" />
+        </linearGradient>
+        <radialGradient id="lampConeWarm" cx="50%" cy="20%" r="75%">
+          <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.66" />
+          <stop offset="42%" stop-color="#f59e0b" stop-opacity="0.22" />
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="laptopBlueGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.42" />
+          <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="locketGoldGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fffbeb" stop-opacity="1" />
+          <stop offset="38%" stop-color="#fbbf24" stop-opacity="0.82" />
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="blushSoft" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ff8ea0" stop-opacity="0.82" />
+          <stop offset="100%" stop-color="#ff8ea0" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="faceScreenGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.45" />
+          <stop offset="100%" stop-color="#fef3c7" stop-opacity="0" />
+        </radialGradient>
+
+        <!-- GIRL SKIN & RICH DARK ESPRESSO BROWN-BLACK HAIR (NÂU ĐEN) -->
+        <linearGradient id="girlSkinGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fff0e6" />
+          <stop offset="70%" stop-color="#fce0d0" />
+          <stop offset="100%" stop-color="#f4ccb6" />
+        </linearGradient>
+        <linearGradient id="girlHairBase" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#45322c" />
+          <stop offset="40%" stop-color="#2c1f1b" />
+          <stop offset="100%" stop-color="#1b1311" />
+        </linearGradient>
+        <linearGradient id="girlHairDeep" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#241916" />
+          <stop offset="100%" stop-color="#130d0c" />
+        </linearGradient>
+        <linearGradient id="girlCrownGrad" x1="0" y1="0" x2="0.2" y2="1">
+          <stop offset="0%" stop-color="#503a32" />
+          <stop offset="45%" stop-color="#2e211c" />
+          <stop offset="100%" stop-color="#201613" />
+        </linearGradient>
+        <linearGradient id="matchaLatteGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#4e943d" />
+          <stop offset="34%" stop-color="#76bc5b" />
+          <stop offset="54%" stop-color="#cde6ba" />
+          <stop offset="76%" stop-color="#f5efe3" />
+          <stop offset="100%" stop-color="#fffcf7" />
+        </linearGradient>
+        <radialGradient id="irisGrad" cx="45%" cy="40%" r="55%">
+          <stop offset="0%" stop-color="#4a3126" />
+          <stop offset="100%" stop-color="#17121c" />
+        </radialGradient>
+
+        <clipPath id="clipWinVN"><rect x="76" y="92" width="348" height="318" rx="16" /></clipPath>
+        <clipPath id="clipWinChi"><rect x="1176" y="92" width="348" height="318" rx="16" /></clipPath>
+        <clipPath id="clipBoyGlassL"><rect x="-46" y="-58" width="38" height="28" rx="9" /></clipPath>
+        <clipPath id="clipBoyGlassR"><rect x="8" y="-58" width="38" height="28" rx="9" /></clipPath>
+        <clipPath id="clipGirlGlassL"><circle cx="-26" cy="-42" r="22" /></clipPath>
+        <clipPath id="clipGirlGlassR"><circle cx="26" cy="-42" r="22" /></clipPath>
+        <clipPath id="clipCrushPhoto"><rect x="-56" y="-56" width="112" height="112" rx="20" /></clipPath>
+      </defs>
+
+      <!-- MASTER CAMERA RIG -->
+      <g id="camera">
+        <!-- LAYER 1: ROOMS -->
+        <g id="scene-rooms">
+          <rect x="0" y="0" width="800" height="900" fill="url(#wallVNBase)" />
+          <rect id="vnRoomDayTint" x="0" y="0" width="800" height="900" fill="#fef3c7" opacity="0.28" />
+          <rect id="vnRoomSunsetTint" x="0" y="0" width="800" height="900" fill="#fb923c" opacity="0" />
+          <rect id="vnRoomNightShade" x="0" y="0" width="800" height="900" fill="#070b1c" opacity="0" />
+
+          <rect x="800" y="0" width="800" height="900" fill="url(#wallChiBase)" />
+          <rect id="chiRoomDayTint" x="800" y="0" width="800" height="900" fill="#fef9c3" opacity="0" />
+          <rect id="chiRoomSunsetTint" x="800" y="0" width="800" height="900" fill="#f472b6" opacity="0" />
+          <rect id="chiRoomNightShade" x="800" y="0" width="800" height="900" fill="#070b1c" opacity="0.46" />
+          <rect x="760" y="0" width="80" height="900" fill="url(#worldSeam)" pointer-events="none" />
+
+          <!-- VN Wall Decor: corkboard, shelf, books, trailing pothos -->
+          <g transform="translate(474, 118)" opacity="0.92">
+            <rect x="0" y="0" width="150" height="106" rx="10" fill="#3a3f54" stroke="#535a75" stroke-width="2" />
+            <rect x="16" y="16" width="38" height="36" rx="3" fill="#fef08a" transform="rotate(-4 35 34)" />
+            <rect x="64" y="18" width="38" height="34" rx="3" fill="#bae6fd" transform="rotate(3 83 35)" />
+            <rect x="110" y="20" width="28" height="28" rx="3" fill="#fbcfe8" transform="rotate(-2 124 34)" />
+            <rect x="26" y="60" width="44" height="30" rx="3" fill="#bbf7d0" transform="rotate(2 48 75)" />
+            <rect x="168" y="88" width="118" height="9" rx="4" fill="#6b5040" />
+            <rect x="176" y="42" width="14" height="46" rx="2" fill="#3b82f6" />
+            <rect x="192" y="48" width="12" height="40" rx="2" fill="#64748b" />
+            <rect x="206" y="38" width="16" height="50" rx="2" fill="#10b981" />
+            <path d="M242 64 L268 64 L264 88 L246 88 Z" fill="#d97757" />
+            <path d="M254 64 Q276 80 266 116 Q258 134 272 152" fill="none" stroke="#3f8f66" stroke-width="2.4" />
+            <ellipse cx="268" cy="96" rx="7" ry="4.5" fill="#4aa876" transform="rotate(28 268 96)" />
+            <ellipse cx="262" cy="122" rx="7.5" ry="5" fill="#3f8f66" transform="rotate(-22 262 122)" />
+            <ellipse cx="272" cy="148" rx="7" ry="4.5" fill="#52b881" transform="rotate(18 272 148)" />
+          </g>
+
+          <!-- Chicago Wall Decor: arched mirror, botanical art, lit candle -->
+          <g transform="translate(866, 114)" opacity="0.92">
+            <path d="M18 118 L18 52 C18 18 96 18 96 52 L96 118 Z" fill="rgba(226, 232, 240, 0.2)" stroke="#d6c5b8" stroke-width="4" />
+            <line x1="30" y1="90" x2="72" y2="36" stroke="#ffffff" stroke-width="3" opacity="0.24" stroke-linecap="round" />
+            <rect x="122" y="24" width="66" height="84" rx="5" fill="#f7efe8" stroke="#c8b4a6" stroke-width="3" />
+            <circle cx="155" cy="58" r="18" fill="#f4b6c2" opacity="0.7" />
+            <path d="M132 94 Q155 74 178 94 Z" fill="#a8c9b0" opacity="0.8" />
+            <rect x="206" y="92" width="76" height="8" rx="4" fill="#c7a995" />
+            <rect x="230" y="64" width="26" height="28" rx="4" fill="#f5ede4" stroke="#d4c4b7" stroke-width="1.5" />
+            <ellipse cx="243" cy="56" rx="4" ry="7" fill="#fbbf24" />
+            <circle cx="243" cy="58" r="18" fill="url(#lampConeWarm)" opacity="0.6" />
+          </g>
+
+          <!-- VN Window -->
+          <g clip-path="url(#clipWinVN)">
+            <rect id="vnSkyDay" x="76" y="92" width="348" height="318" fill="url(#skyDay)" opacity="1" />
+            <rect id="vnSkySunset" x="76" y="92" width="348" height="318" fill="url(#skySunset)" opacity="0" />
+            <rect id="vnSkyNight" x="76" y="92" width="348" height="318" fill="url(#skyNight)" opacity="0" />
+            <rect id="vnSkySunrise" x="76" y="92" width="348" height="318" fill="url(#skySunrise)" opacity="0" />
+            <circle id="vnSun" cx="176" cy="176" r="34" fill="#fef08a" opacity="0.96" />
+            <g id="vnMoonStars" opacity="0">
+              <circle cx="336" cy="162" r="22" fill="#fef3c7" />
+              <circle cx="346" cy="156" r="19" fill="#111c3d" />
+              <circle cx="136" cy="144" r="2.2" fill="#fff" opacity="0.85" />
+              <circle cx="218" cy="134" r="1.8" fill="#fde68a" opacity="0.8" />
+              <circle cx="272" cy="182" r="1.7" fill="#fff" opacity="0.7" />
+            </g>
+            <g id="vnClouds" opacity="0.9">
+              <ellipse cx="215" cy="196" rx="48" ry="14" fill="#ffffff" opacity="0.86" />
+              <ellipse cx="242" cy="188" rx="30" ry="12" fill="#ffffff" opacity="0.82" />
+              <ellipse cx="346" cy="224" rx="40" ry="11" fill="#ffffff" opacity="0.72" />
+            </g>
+            <g id="vnBirds" stroke="#334155" stroke-width="1.8" fill="none" stroke-linecap="round" opacity="0.65">
+              <path d="M180 154 Q186 148 192 154 Q198 148 204 154" />
+              <path d="M214 140 Q218 136 222 140 Q226 136 230 140" />
+            </g>
+            <path d="M76 364 L76 314 L118 314 L118 292 L154 292 L154 322 L192 322 L192 262 L242 262 L242 308 L286 308 L286 284 L332 284 L332 326 L376 326 L376 298 L424 298 L424 410 L76 410 Z" fill="#2c3e5e" />
+            <g id="vnCityLights" fill="#fde68a" opacity="0">
+              <rect x="204" y="280" width="6" height="9" rx="1" />
+              <rect x="218" y="280" width="6" height="9" rx="1" />
+              <rect x="204" y="298" width="6" height="9" rx="1" />
+              <rect x="298" y="298" width="6" height="8" rx="1" />
+            </g>
+            <circle cx="110" cy="392" r="34" fill="#2c6352" />
+            <circle cx="158" cy="400" r="28" fill="#3b826b" />
+            <circle cx="362" cy="392" r="34" fill="#2c6352" />
+            <circle cx="404" cy="400" r="26" fill="#3b826b" />
+            <polygon points="120,92 176,92 76,270 76,210" fill="#ffffff" opacity="0.08" />
+          </g>
+          <polygon id="vnSunBeam" points="76,92 424,92 710,760 110,760" fill="url(#sunBeamL)" opacity="0.92" pointer-events="none" />
+          <rect x="76" y="92" width="348" height="318" rx="16" fill="none" stroke="#4f485e" stroke-width="10" />
+          <line x1="250" y1="92" x2="250" y2="410" stroke="#4f485e" stroke-width="6" />
+          <g id="vnCurtain"><path d="M68 86 Q116 205 86 420 L54 420 L54 86 Z" fill="#cbd5e1" opacity="0.42" /></g>
+
+          <!-- Chicago Window: Willis Tower + Lake Michigan -->
+          <g clip-path="url(#clipWinChi)">
+            <rect id="chiSkyDay" x="1176" y="92" width="348" height="318" fill="url(#skyDay)" opacity="0" />
+            <rect id="chiSkySunset" x="1176" y="92" width="348" height="318" fill="url(#skySunset)" opacity="0" />
+            <rect id="chiSkyNight" x="1176" y="92" width="348" height="318" fill="url(#skyNight)" opacity="1" />
+            <rect id="chiSkySunrise" x="1176" y="92" width="348" height="318" fill="url(#skySunrise)" opacity="0" />
+            <circle id="chiSun" cx="1426" cy="260" r="32" fill="#fef08a" opacity="0" />
+            <g id="chiMoonStars" opacity="1">
+              <circle cx="1264" cy="158" r="22" fill="#fef9c3" />
+              <circle cx="1274" cy="152" r="19" fill="#111c3d" />
+              <circle cx="1340" cy="134" r="2" fill="#fff" opacity="0.88" />
+              <circle cx="1418" cy="148" r="2.2" fill="#fde68a" opacity="0.82" />
+              <circle cx="1476" cy="186" r="1.6" fill="#fff" opacity="0.72" />
+              <circle cx="1378" cy="198" r="1.5" fill="#fff" opacity="0.65" />
+            </g>
+            <g id="chiClouds" opacity="0">
+              <ellipse cx="1285" cy="196" rx="46" ry="13" fill="#ffffff" opacity="0.82" />
+              <ellipse cx="1415" cy="218" rx="38" ry="11" fill="#ffffff" opacity="0.72" />
+            </g>
+            <rect x="1176" y="362" width="348" height="48" fill="#1b304e" opacity="0.68" />
+            <path d="M1176 410 L1176 332 L1218 332 L1218 288 L1256 288 L1256 318 L1290 318 L1290 242 L1306 242 L1306 198 L1310 198 L1310 156 L1314 156 L1314 198 L1336 198 L1336 152 L1340 152 L1340 198 L1348 198 L1348 242 L1366 242 L1366 302 L1406 302 L1406 274 L1452 274 L1452 316 L1490 316 L1490 292 L1524 292 L1524 410 Z" fill="#1c2940" />
+            <g id="chiCityLights" fill="#fef08a" opacity="0.94">
+              <circle class="willis-beacon" cx="1312" cy="156" r="2.6" fill="#f87171" />
+              <circle class="willis-beacon" cx="1338" cy="152" r="2.6" fill="#f87171" />
+              <rect x="1302" y="256" width="5" height="7" />
+              <rect x="1318" y="256" width="5" height="7" />
+              <rect x="1332" y="272" width="5" height="7" />
+              <rect x="1310" y="286" width="5" height="7" />
+              <rect x="1420" y="290" width="5" height="7" />
+              <rect x="1434" y="304" width="5" height="7" />
+              <rect x="1232" y="306" width="5" height="7" />
+            </g>
+            <polygon points="1480,92 1524,92 1420,270 1370,270" fill="#ffffff" opacity="0.06" />
+          </g>
+          <polygon id="chiSunBeam" points="1176,92 1524,92 1490,760 890,760" fill="url(#sunBeamR)" opacity="0" pointer-events="none" />
+          <rect x="1176" y="92" width="348" height="318" rx="16" fill="none" stroke="#625163" stroke-width="10" />
+          <line x1="1350" y1="92" x2="1350" y2="410" stroke="#625163" stroke-width="6" />
+          <line x1="1176" y1="251" x2="1524" y2="251" stroke="#625163" stroke-width="6" />
+          <g id="chiCurtain"><path d="M1532 86 Q1484 205 1514 420 L1546 420 L1546 86 Z" fill="#fef3e8" opacity="0.45" /></g>
+
+          <g id="chiFairyLights" opacity="0.95">
+            <path d="M1170 96 Q1260 128 1350 96 Q1440 128 1530 96" fill="none" stroke="#94a3b8" stroke-width="1.2" opacity="0.6" />
+            <circle class="fairy-bulb" cx="1210" cy="108" r="3.4" fill="#fde68a" filter="url(#glowSoft)" />
+            <circle class="fairy-bulb" cx="1260" cy="116" r="3.4" fill="#fef08a" filter="url(#glowSoft)" />
+            <circle class="fairy-bulb" cx="1310" cy="108" r="3.4" fill="#fde68a" filter="url(#glowSoft)" />
+            <circle class="fairy-bulb" cx="1390" cy="108" r="3.4" fill="#fef08a" filter="url(#glowSoft)" />
+            <circle class="fairy-bulb" cx="1440" cy="116" r="3.4" fill="#fde68a" filter="url(#glowSoft)" />
+            <circle class="fairy-bulb" cx="1490" cy="108" r="3.4" fill="#fef08a" filter="url(#glowSoft)" />
+          </g>
+
+          <circle id="vnLampGlow" cx="152" cy="560" r="220" fill="url(#lampConeWarm)" opacity="0" />
+          <circle id="chiLampGlow" cx="1448" cy="560" r="220" fill="url(#lampConeWarm)" opacity="0.94" />
+          <g id="dustMotes" fill="#fef9c3" pointer-events="none"></g>
+        </g>
+
+        <!-- LAYER 2: CHARACTERS -->
+        <!-- BOY: PHƯỚC TẤN (VN, IT GUY) -->
+        <g id="boy-rig" transform="translate(465, 505)">
+          <g id="boy-breath">
+            <g id="boy-torso">
+              <path d="M-84 42 C-86 16 -46 4 0 4 C46 4 86 16 84 42 L94 210 L-94 210 Z" fill="#3b556e" class="outline-soft" stroke-width="2.6" />
+              <path d="M-84 42 L-94 210 L-46 210 L-48 28 Z" fill="#2a3d52" opacity="0.58" />
+              <path d="M-26 6 Q0 30 26 6 L18 28 Q0 42 -18 28 Z" fill="#f5f1e8" class="outline-soft" stroke-width="2" />
+              <path d="M-40 12 Q0 42 40 12" fill="none" stroke="#2a3d52" stroke-width="5.5" stroke-linecap="round" />
+              <path id="boy-string-l" d="M-14 28 Q-17 48 -15 70" fill="none" stroke="#f5f1e8" stroke-width="3.2" stroke-linecap="round" />
+              <path id="boy-string-r" d="M14 28 Q17 48 16 68" fill="none" stroke="#f5f1e8" stroke-width="3.2" stroke-linecap="round" />
+            </g>
+            <rect x="-17" y="-12" width="34" height="30" rx="11" fill="#f1ccb4" />
+            <path d="M-17 0 Q0 12 17 0 L17 -10 L-17 -10 Z" fill="#d9a58b" opacity="0.65" />
+
+            <g id="boyHeadGroup">
+              <g id="boy-back-hair">
+                <path d="M-72 -106 C-82 -56 -76 -4 -58 14 L58 14 C76 -4 82 -56 72 -106 C52 -152 -52 -152 -72 -106 Z" fill="#1e202c" class="outline-soft" stroke-width="2.4" />
+              </g>
+              <ellipse cx="-65" cy="-42" rx="11" ry="15" fill="#f1ccb4" class="outline-soft" stroke-width="2.2" />
+              <ellipse cx="65" cy="-42" rx="11" ry="15" fill="#f1ccb4" class="outline-soft" stroke-width="2.2" />
+              <path d="M-64 -70 C-64 -118 64 -118 64 -70 C64 -18 38 10 0 10 C-38 10 -64 -18 -64 -70 Z" fill="#f1ccb4" class="outline-soft" stroke-width="2.4" />
+              <ellipse id="boy-face-glow" cx="0" cy="-34" rx="54" ry="44" fill="url(#faceScreenGlow)" opacity="0" />
+
+              <g id="boy-face-features">
+                <g id="boy-blush" opacity="0.18">
+                  <ellipse cx="-35" cy="-24" rx="17" ry="10" fill="url(#blushSoft)" />
+                  <ellipse cx="35" cy="-24" rx="17" ry="10" fill="url(#blushSoft)" />
+                </g>
+                <g id="boy-eyes-normal">
+                  <g transform="translate(-27, -44)">
+                    <ellipse cx="0" cy="0" rx="9" ry="10.5" fill="#fff" class="outline-soft" stroke-width="1.5" />
+                    <g class="boy-pupil">
+                      <circle cx="0" cy="0" r="6" fill="url(#irisGrad)" />
+                      <circle cx="-2.2" cy="-2.8" r="2.2" fill="#fff" />
+                      <circle cx="2" cy="2.2" r="1.1" fill="#fff" opacity="0.7" />
+                    </g>
+                    <rect id="boy-lid-l" x="-11" y="-12" width="22" height="25" rx="4" fill="#f1ccb4" transform="scale(1, 0)" />
+                  </g>
+                  <g transform="translate(27, -44)">
+                    <ellipse cx="0" cy="0" rx="9" ry="10.5" fill="#fff" class="outline-soft" stroke-width="1.5" />
+                    <g class="boy-pupil">
+                      <circle cx="0" cy="0" r="6" fill="url(#irisGrad)" />
+                      <circle cx="-2.2" cy="-2.8" r="2.2" fill="#fff" />
+                      <circle cx="2" cy="2.2" r="1.1" fill="#fff" opacity="0.7" />
+                    </g>
+                    <rect id="boy-lid-r" x="-11" y="-12" width="22" height="25" rx="4" fill="#f1ccb4" transform="scale(1, 0)" />
+                  </g>
+                </g>
+                <g id="boy-eyes-happy" opacity="0">
+                  <path d="M-36 -41 Q-27 -53 -18 -41" fill="none" stroke="#241c28" stroke-width="3.4" stroke-linecap="round" />
+                  <path d="M18 -41 Q27 -53 36 -41" fill="none" stroke="#241c28" stroke-width="3.4" stroke-linecap="round" />
+                </g>
+                <path id="boy-brow-l" d="M-39 -66 Q-27 -71 -15 -66" fill="none" stroke="#222430" stroke-width="3.4" stroke-linecap="round" />
+                <path id="boy-brow-r" d="M15 -66 Q27 -71 39 -66" fill="none" stroke="#222430" stroke-width="3.4" stroke-linecap="round" />
+                <path d="M0 -34 L-2.5 -27 L2.5 -25" fill="none" stroke="#c99579" stroke-width="2" stroke-linecap="round" />
+                <path id="boy-mouth" d="M-13 -13 Q0 -3 13 -13" fill="none" stroke="#855143" stroke-width="2.8" stroke-linecap="round" />
+              </g>
+
+              <g id="boy-glasses">
+                <rect x="-46" y="-58" width="38" height="28" rx="9" fill="rgba(186, 230, 253, 0.14)" stroke="#242c3d" stroke-width="3.4" />
+                <rect x="8" y="-58" width="38" height="28" rx="9" fill="rgba(186, 230, 253, 0.14)" stroke="#242c3d" stroke-width="3.4" />
+                <path d="M-8 -46 Q0 -50 8 -46" fill="none" stroke="#242c3d" stroke-width="3.2" stroke-linecap="round" />
+                <line x1="-64" y1="-46" x2="-46" y2="-45" stroke="#242c3d" stroke-width="3.2" stroke-linecap="round" />
+                <line x1="46" y1="-45" x2="64" y2="-46" stroke="#242c3d" stroke-width="3.2" stroke-linecap="round" />
+                <g clip-path="url(#clipBoyGlassL)"><rect class="boy-glare" x="-60" y="-65" width="14" height="45" fill="#fff" opacity="0.34" transform="rotate(24 -40 -44)" /></g>
+                <g clip-path="url(#clipBoyGlassR)"><rect class="boy-glare" x="-6" y="-65" width="14" height="45" fill="#fff" opacity="0.34" transform="rotate(24 14 -44)" /></g>
+              </g>
+
+              <g id="boy-bangs">
+                <path d="M-67 -74 C-62 -134 62 -134 67 -74 C56 -96 42 -84 30 -66 C18 -86 6 -92 -4 -66 C-16 -88 -34 -90 -44 -66 C-54 -84 -62 -82 -67 -74 Z" fill="#1e202c" class="outline-soft" stroke-width="2.4" />
+                <path d="M-32 -106 Q0 -118 32 -104" fill="none" stroke="#3c4359" stroke-width="5" stroke-linecap="round" opacity="0.68" />
+              </g>
+
+              <g id="boy-headphones" opacity="0">
+                <path d="M-70 -48 C-74 -138 74 -138 70 -48" fill="none" stroke="#334155" stroke-width="10" stroke-linecap="round" />
+                <rect x="-80" y="-62" width="18" height="40" rx="9" fill="#1e293b" stroke="#64748b" stroke-width="2.4" />
+                <rect x="62" y="-62" width="18" height="40" rx="9" fill="#1e293b" stroke="#64748b" stroke-width="2.4" />
+              </g>
+            </g>
+
+            <g id="boy-book" transform="translate(-52, 86)" opacity="0">
+              <rect x="0" y="0" width="106" height="72" rx="6" fill="#f8fafc" class="outline-soft" stroke-width="2.4" />
+              <line x1="53" y1="0" x2="53" y2="72" stroke="#cbd5e1" stroke-width="3" />
+              <text x="26" y="28" text-anchor="middle" fill="#334155" font-size="11" font-weight="700">EN</text>
+              <line x1="12" y1="42" x2="42" y2="42" stroke="#94a3b8" stroke-width="2" />
+              <line x1="64" y1="28" x2="94" y2="28" stroke="#94a3b8" stroke-width="2" />
+              <line x1="64" y1="42" x2="90" y2="42" stroke="#94a3b8" stroke-width="2" />
+            </g>
+
+            <g id="boy-arm-l">
+              <line class="upper" x1="-74" y1="44" x2="-96" y2="108" stroke="#3b556e" stroke-width="29" stroke-linecap="round" />
+              <line class="lower" x1="-96" y1="108" x2="-70" y2="164" stroke="#3b556e" stroke-width="26" stroke-linecap="round" />
+              <g class="hand" transform="translate(-70, 164)">
+                <circle cx="0" cy="0" r="14" fill="#f1ccb4" class="outline-soft" stroke-width="2" />
+                <ellipse cx="6" cy="-7" rx="5" ry="7" fill="#f1ccb4" class="outline-soft" stroke-width="1.5" transform="rotate(20 6 -7)" />
+              </g>
+            </g>
+
+            <g id="boy-arm-r">
+              <line class="upper" x1="74" y1="44" x2="96" y2="106" stroke="#3b556e" stroke-width="29" stroke-linecap="round" />
+              <line class="lower" x1="96" y1="106" x2="42" y2="118" stroke="#3b556e" stroke-width="26" stroke-linecap="round" />
+              <g class="hand" transform="translate(42, 118)">
+                <g id="boy-phone-prop" transform="translate(-14, -48) rotate(-12)">
+                  <rect x="0" y="0" width="38" height="64" rx="8" fill="#1e293b" stroke="#94a3b8" stroke-width="2.2" />
+                  <rect x="4" y="6" width="30" height="52" rx="5" fill="#fef08a" opacity="0.92" />
+                  <path d="M19 25 C16 21 10 22 10 28 C10 34 19 41 19 41 C19 41 28 34 28 28 C28 22 22 21 19 25 Z" fill="#f59e0b" />
+                </g>
+                <g id="boy-pen-prop" transform="translate(-10, -4) rotate(28)" opacity="0">
+                  <rect x="-12" y="-3" width="46" height="6" rx="3" fill="#38bdf8" class="outline-soft" stroke-width="1.5" />
+                  <polygon points="34,-3 42,0 34,3" fill="#f5f2eb" />
+                </g>
+                <circle cx="0" cy="0" r="14" fill="#f1ccb4" class="outline-soft" stroke-width="2" />
+                <ellipse cx="-8" cy="-8" rx="5" ry="7.5" fill="#f1ccb4" class="outline-soft" stroke-width="1.5" transform="rotate(-24 -8 -8)" />
+              </g>
+            </g>
+          </g>
+        </g>
+
+        <!-- GIRL: NHƯ Ý (CHICAGO) — SEAMLESS DARK ESPRESSO BROWN-BLACK HAIR (NÂU ĐEN) -->
+        <g id="girl-rig" transform="translate(1135, 505)">
+          <g id="girl-breath">
+            <g id="girlBackHair">
+              <path d="M-76 -84 C-86 -140 86 -140 76 -84 C98 -24 108 72 98 152 C94 176 74 188 54 188 L-54 188 C-74 188 -94 176 -98 152 C-108 72 -98 -24 -76 -84 Z" fill="url(#girlHairBase)" class="outline-soft" stroke-width="2.2" />
+              <path d="M-64 -60 C-74 -2 -76 72 -62 152 C-42 174 42 174 62 152 C76 72 74 -2 64 -60 Z" fill="url(#girlHairDeep)" opacity="0.82" />
+              <path d="M-80 -10 C-88 46 -88 106 -76 154" fill="none" stroke="#664d44" stroke-width="6" stroke-linecap="round" opacity="0.34" />
+              <path d="M80 -10 C88 46 88 106 76 154" fill="none" stroke="#664d44" stroke-width="6" stroke-linecap="round" opacity="0.34" />
+            </g>
+
+            <g id="girl-torso">
+              <path d="M-74 42 C-76 16 -42 4 0 4 C42 4 76 16 74 42 L84 210 L-84 210 Z" fill="#1f2430" class="outline-soft" stroke-width="2.5" />
+              <path d="M-68 38 L-74 210 L-9 210 L-9 40 Z" fill="#272d3b" class="outline-soft" stroke-width="2" />
+              <path d="M68 38 L74 210 L9 210 L9 40 Z" fill="#272d3b" class="outline-soft" stroke-width="2" />
+              <line x1="-68" y1="98" x2="-10" y2="98" stroke="#181c26" stroke-width="2" />
+              <line x1="-70" y1="150" x2="-10" y2="150" stroke="#181c26" stroke-width="2" />
+              <line x1="10" y1="98" x2="68" y2="98" stroke="#181c26" stroke-width="2" />
+              <line x1="10" y1="150" x2="70" y2="150" stroke="#181c26" stroke-width="2" />
+              <line x1="0" y1="40" x2="0" y2="210" stroke="#cbd5e1" stroke-width="2.8" />
+              <path d="M-24 6 Q0 28 24 6 L14 40 L-14 40 Z" fill="#e8e5e0" />
+              <path d="M-56 12 C-66 30 -50 52 -28 50 C-16 52 -5 44 -5 34 L-18 8 Z" fill="#f3efe7" stroke="#d8d1c5" stroke-width="2.2" />
+              <path d="M56 12 C66 30 50 52 28 50 C16 52 5 44 5 34 L18 8 Z" fill="#f3efe7" stroke="#d8d1c5" stroke-width="2.2" />
+            </g>
+
+            <g id="girlFrontShoulderHair" pointer-events="none">
+              <path d="M-66 6 C-78 44 -76 86 -62 118 C-56 104 -54 68 -50 26 Z" fill="url(#girlHairBase)" class="outline-soft" stroke-width="1.8" />
+              <path d="M66 6 C78 44 76 86 62 118 C56 104 54 68 50 26 Z" fill="url(#girlHairBase)" class="outline-soft" stroke-width="1.8" />
+              <path d="M-67 28 C-71 58 -68 82 -60 100" fill="none" stroke="#6e5348" stroke-width="2.6" stroke-linecap="round" opacity="0.38" />
+              <path d="M67 28 C71 58 68 82 60 100" fill="none" stroke="#6e5348" stroke-width="2.6" stroke-linecap="round" opacity="0.38" />
+            </g>
+
+            <rect x="-15" y="-12" width="30" height="30" rx="10" fill="#fce0d0" />
+            <path d="M-15 -2 Q0 10 15 -2 L15 -10 L-15 -10 Z" fill="#e8bda7" opacity="0.62" />
+            <path d="M-18 8 Q0 28 18 8" fill="none" stroke="#e2e8f0" stroke-width="1.8" />
+            <circle cx="0" cy="21" r="2.8" fill="#f8fafc" stroke="#94a3b8" stroke-width="0.9" />
+
+            <g id="girlHeadGroup">
+              <!-- Solid welded crown backing cap (#241916) -->
+              <path d="M-74 -48 C-78 -134 78 -134 74 -48 C70 2 52 14 0 14 C-52 14 -70 2 -74 -48 Z" fill="#241916" />
+              <ellipse cx="-60" cy="-38" rx="8.5" ry="12" fill="#fce0d0" class="outline-soft" stroke-width="1.8" />
+              <ellipse cx="60" cy="-38" rx="8.5" ry="12" fill="#fce0d0" class="outline-soft" stroke-width="1.8" />
+              <path d="M-60 -64 C-60 -114 60 -114 60 -64 C60 -14 35 12 0 12 C-35 12 -60 -14 -60 -64 Z" fill="url(#girlSkinGrad)" class="outline-soft" stroke-width="2.2" />
+              <ellipse id="girl-face-glow" cx="0" cy="-32" rx="50" ry="40" fill="url(#faceScreenGlow)" opacity="0" />
+
+              <g id="girl-face-features">
+                <g id="girl-blush" opacity="0.26">
+                  <ellipse cx="-34" cy="-22" rx="16" ry="9.5" fill="url(#blushSoft)" />
+                  <ellipse cx="34" cy="-22" rx="16" ry="9.5" fill="url(#blushSoft)" />
+                </g>
+                <!-- Beauty mark under her left eye (viewer's right) -->
+                <circle cx="31" cy="-22" r="1.85" fill="#4a332b" opacity="0.86" />
+
+                <g id="girl-eyes-normal">
+                  <g transform="translate(-25, -42)">
+                    <ellipse cx="0" cy="0" rx="9" ry="10.5" fill="#fff" class="outline-soft" stroke-width="1.4" />
+                    <g class="girl-pupil">
+                      <circle cx="0" cy="0" r="6.2" fill="url(#irisGrad)" />
+                      <circle cx="-2.2" cy="-2.8" r="2.4" fill="#fff" />
+                      <circle cx="2" cy="2.2" r="1.15" fill="#fff" opacity="0.72" />
+                    </g>
+                    <path d="M-10.5 -5.5 Q-4 -12 6 -9.5" fill="none" stroke="#241c28" stroke-width="2.3" stroke-linecap="round" />
+                    <rect id="girl-lid-l" x="-11" y="-12" width="22" height="24" rx="4" fill="#fce0d0" transform="scale(1, 0)" />
+                  </g>
+                  <g transform="translate(25, -42)">
+                    <ellipse cx="0" cy="0" rx="9" ry="10.5" fill="#fff" class="outline-soft" stroke-width="1.4" />
+                    <g class="girl-pupil">
+                      <circle cx="0" cy="0" r="6.2" fill="url(#irisGrad)" />
+                      <circle cx="-2.2" cy="-2.8" r="2.4" fill="#fff" />
+                      <circle cx="2" cy="2.2" r="1.15" fill="#fff" opacity="0.72" />
+                    </g>
+                    <path d="M-6 -9.5 Q4 -12 10.5 -5.5" fill="none" stroke="#241c28" stroke-width="2.3" stroke-linecap="round" />
+                    <rect id="girl-lid-r" x="-11" y="-12" width="22" height="24" rx="4" fill="#fce0d0" transform="scale(1, 0)" />
+                  </g>
+                </g>
+
+                <g id="girl-eyes-happy" opacity="0">
+                  <path d="M-34 -40 Q-25 -52 -16 -40" fill="none" stroke="#241c28" stroke-width="3.2" stroke-linecap="round" />
+                  <path d="M16 -40 Q25 -52 34 -40" fill="none" stroke="#241c28" stroke-width="3.2" stroke-linecap="round" />
+                </g>
+                <path id="girl-brow-l" d="M-35 -64 Q-25 -68 -14 -64" fill="none" stroke="#332420" stroke-width="2.6" stroke-linecap="round" />
+                <path id="girl-brow-r" d="M14 -64 Q25 -68 35 -64" fill="none" stroke="#332420" stroke-width="2.6" stroke-linecap="round" />
+                <path d="M0 -32 L-1.8 -26 L1.8 -25" fill="none" stroke="#d6a38d" stroke-width="1.9" stroke-linecap="round" />
+                <path id="girl-mouth" d="M-11 -12 Q0 -5 11 -12" fill="none" stroke="#c76e74" stroke-width="2.8" stroke-linecap="round" />
+              </g>
+
+              <g id="girl-glasses">
+                <circle cx="-26" cy="-42" r="22" fill="rgba(255, 255, 255, 0.08)" stroke="#cbd5e1" stroke-width="2.4" />
+                <circle cx="26" cy="-42" r="22" fill="rgba(255, 255, 255, 0.08)" stroke="#cbd5e1" stroke-width="2.4" />
+                <path d="M-4 -45 Q0 -48 4 -45" fill="none" stroke="#94a3b8" stroke-width="2.3" stroke-linecap="round" />
+                <line x1="-58" y1="-44" x2="-48" y2="-43" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
+                <line x1="48" y1="-43" x2="58" y2="-44" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
+                <g clip-path="url(#clipGirlGlassL)"><rect class="girl-glare" x="-56" y="-70" width="10" height="58" fill="#f8fafc" opacity="0.34" transform="rotate(26 -28 -42)" /></g>
+                <g clip-path="url(#clipGirlGlassR)"><rect class="girl-glare" x="-2" y="-70" width="10" height="58" fill="#f8fafc" opacity="0.34" transform="rotate(26 24 -42)" /></g>
+              </g>
+
+              <g id="girlFrontHair">
+                <path d="M-67 -62 C-72 -136 72 -136 67 -62 C61 -76 53 -86 41 -91 C20 -99 -4 -100 -14 -109 C-24 -99 -44 -90 -56 -78 C-62 -72 -65 -67 -67 -62 Z" fill="url(#girlCrownGrad)" class="outline-soft" stroke-width="2.1" />
+                <path d="M-42 -102 Q-14 -116 26 -104" fill="none" stroke="#6e5348" stroke-width="4.2" stroke-linecap="round" opacity="0.42" />
+                <path d="M-12 -108 Q18 -104 44 -90" fill="none" stroke="#6e5348" stroke-width="2.8" stroke-linecap="round" opacity="0.32" />
+                <path d="M-67 -68 C-74 -34 -72 -4 -58 20 C-53 10 -53 -16 -52 -42 C-51 -60 -55 -74 -58 -80 Z" fill="url(#girlHairBase)" class="outline-soft" stroke-width="1.8" />
+                <path d="M67 -68 C74 -34 72 -4 58 20 C53 10 53 -16 52 -42 C51 -60 55 -74 58 -80 Z" fill="url(#girlHairBase)" class="outline-soft" stroke-width="1.8" />
+                <path d="M-64 -52 Q-66 -22 -58 4" fill="none" stroke="#6e5348" stroke-width="2.2" stroke-linecap="round" opacity="0.36" />
+                <path d="M64 -52 Q66 -22 58 4" fill="none" stroke="#6e5348" stroke-width="2.2" stroke-linecap="round" opacity="0.36" />
+              </g>
+
+              <g id="girl-headphones" opacity="0">
+                <path d="M-68 -48 C-72 -136 72 -136 68 -48" fill="none" stroke="#e2e8f0" stroke-width="10" stroke-linecap="round" />
+                <rect x="-78" y="-62" width="18" height="40" rx="9" fill="#f4f0e8" stroke="#94a3b8" stroke-width="2.4" />
+                <rect x="60" y="-62" width="18" height="40" rx="9" fill="#f4f0e8" stroke="#94a3b8" stroke-width="2.4" />
+              </g>
+            </g>
+
+            <g id="girl-book" transform="translate(-52, 86)" opacity="0">
+              <rect x="0" y="0" width="106" height="72" rx="6" fill="#fff7ed" class="outline-soft" stroke-width="2.4" />
+              <line x1="53" y1="0" x2="53" y2="72" stroke="#cbd5e1" stroke-width="3" />
+              <text x="26" y="28" text-anchor="middle" fill="#87523e" font-size="11" font-weight="700">EN</text>
+              <line x1="12" y1="42" x2="42" y2="42" stroke="#a66c54" stroke-width="2" />
+              <line x1="64" y1="28" x2="94" y2="28" stroke="#a66c54" stroke-width="2" />
+              <line x1="64" y1="42" x2="90" y2="42" stroke="#a66c54" stroke-width="2" />
+            </g>
+
+            <g id="girl-arm-l">
+              <line class="upper" x1="-70" y1="46" x2="-92" y2="104" stroke="#e5e1dc" stroke-width="25" stroke-linecap="round" />
+              <line class="lower" x1="-92" y1="104" x2="-40" y2="118" stroke="#e5e1dc" stroke-width="22" stroke-linecap="round" />
+              <g class="hand" transform="translate(-40, 118)">
+                <g id="girl-phone-prop" transform="translate(-22, -48) rotate(12)">
+                  <rect x="0" y="0" width="38" height="64" rx="8" fill="#1e293b" stroke="#cbd5e1" stroke-width="2.2" />
+                  <rect x="4" y="6" width="30" height="52" rx="5" fill="#fef08a" opacity="0.92" />
+                  <path d="M19 25 C16 21 10 22 10 28 C10 34 19 41 19 41 C19 41 28 34 28 28 C28 22 22 21 19 25 Z" fill="#f59e0b" />
+                </g>
+                <g id="girl-pen-prop" transform="translate(-8, -4) rotate(-28)" opacity="0">
+                  <rect x="-34" y="-3" width="46" height="6" rx="3" fill="#f472b6" class="outline-soft" stroke-width="1.5" />
+                  <polygon points="-34,-3 -42,0 -34,3" fill="#f5f2eb" />
+                </g>
+                <circle cx="0" cy="0" r="13.5" fill="#fce0d0" class="outline-soft" stroke-width="2" />
+                <ellipse cx="8" cy="-8" rx="4.5" ry="7" fill="#fce0d0" class="outline-soft" stroke-width="1.5" transform="rotate(24 8 -8)" />
+              </g>
+            </g>
+
+            <g id="girl-arm-r">
+              <line class="upper" x1="70" y1="46" x2="90" y2="104" stroke="#e5e1dc" stroke-width="25" stroke-linecap="round" />
+              <line class="lower" x1="90" y1="104" x2="66" y2="162" stroke="#e5e1dc" stroke-width="22" stroke-linecap="round" />
+              <g class="hand" transform="translate(66, 162)">
+                <circle cx="0" cy="0" r="13.5" fill="#fce0d0" class="outline-soft" stroke-width="2" />
+                <ellipse cx="-6" cy="-7" rx="4.5" ry="7" fill="#fce0d0" class="outline-soft" stroke-width="1.5" transform="rotate(-20 -6 -7)" />
+              </g>
+            </g>
+          </g>
+        </g>
+
+        <!-- LAYER 3: DESKS, LAPTOPS & MATCHA LATTES -->
+        <g id="desks-layer">
+          <rect x="0" y="690" width="800" height="210" fill="url(#deskWoodDark)" />
+          <rect x="0" y="684" width="800" height="12" fill="#946e5a" />
+          <rect x="130" y="704" width="440" height="106" rx="14" fill="#222634" opacity="0.72" />
+
+          <g transform="translate(80, 520)">
+            <path d="M18 164 L36 62 L62 62 L44 164 Z" fill="#334155" />
+            <path d="M6 70 Q48 24 90 70 Z" fill="#f59e0b" class="outline-soft" stroke-width="2.2" />
+            <ellipse cx="48" cy="70" rx="42" ry="8" fill="#fef3c7" />
+          </g>
+
+          <circle cx="254" cy="645" r="95" fill="url(#laptopBlueGlow)" opacity="0.75" pointer-events="none" />
+          <g id="boy-laptop" transform="translate(172, 588)">
+            <polygon points="0,98 164,98 180,114 -14,114" fill="#475569" class="outline-soft" stroke-width="2.2" />
+            <rect x="10" y="0" width="144" height="98" rx="9" fill="#1e293b" class="outline-soft" stroke-width="2.4" />
+            <rect x="26" y="20" width="46" height="5" rx="2.5" fill="#93c5fd" />
+            <rect x="78" y="20" width="32" height="5" rx="2.5" fill="#f9a8d4" />
+            <rect x="34" y="34" width="66" height="5" rx="2.5" fill="#fde68a" />
+            <rect x="34" y="48" width="52" height="5" rx="2.5" fill="#86efac" />
+            <rect x="26" y="62" width="82" height="5" rx="2.5" fill="#93c5fd" />
+            <rect id="codeCursor" x="114" y="61" width="6" height="8" fill="#f8fafc" />
+          </g>
+
+          <!-- Boy Iced Matcha Latte -->
+          <g transform="translate(656, 608)">
+            <ellipse cx="24" cy="80" rx="28" ry="6" fill="#3a2820" opacity="0.48" />
+            <line x1="26" y1="14" x2="36" y2="-18" stroke="#22c55e" stroke-width="4.6" stroke-linecap="round" />
+            <line x1="27" y1="14" x2="37" y2="-18" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="4 4" stroke-linecap="round" />
+            <path d="M4 16 L44 16 L39 76 C38 80 10 80 9 76 Z" fill="url(#matchaLatteGrad)" stroke="#d1e7d3" stroke-width="2.2" />
+            <rect x="10" y="24" width="11" height="11" rx="2.5" fill="#ffffff" opacity="0.6" transform="rotate(-10 15 29)" />
+            <rect x="24" y="28" width="11" height="11" rx="2.5" fill="#ffffff" opacity="0.52" transform="rotate(14 29 33)" />
+            <circle cx="14" cy="48" r="1.4" fill="#ffffff" opacity="0.72" />
+            <circle cx="32" cy="54" r="1.2" fill="#ffffff" opacity="0.68" />
+            <ellipse cx="24" cy="16" rx="22" ry="5" fill="#ffffff" opacity="0.76" stroke="#cbd5e1" stroke-width="1.4" />
+          </g>
+
+          <g id="boyStudyDesk" transform="translate(390, 650)" opacity="0">
+            <rect x="0" y="12" width="196" height="72" rx="8" fill="#f8fafc" class="outline-soft" stroke-width="2.2" />
+            <line x1="98" y1="12" x2="98" y2="84" stroke="#cbd5e1" stroke-width="3" />
+            <line x1="18" y1="30" x2="80" y2="30" stroke="#94a3b8" stroke-width="2.2" />
+            <line x1="18" y1="44" x2="72" y2="44" stroke="#94a3b8" stroke-width="2.2" />
+            <line x1="114" y1="30" x2="176" y2="30" stroke="#94a3b8" stroke-width="2.2" />
+            <g id="boyDeskPhone" transform="translate(210, 18)">
+              <rect x="0" y="0" width="38" height="60" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="2.2" />
+              <rect id="boyDeskPhoneScreen" x="4" y="5" width="30" height="50" rx="5" fill="#fef08a" opacity="0.2" />
+            </g>
+          </g>
+
+          <rect x="800" y="690" width="800" height="210" fill="url(#deskWoodLight)" />
+          <rect x="800" y="684" width="800" height="12" fill="#d4b49c" />
+
+          <g transform="translate(1424, 520)">
+            <path d="M52 164 L34 62 L60 62 L78 164 Z" fill="#4a3c48" />
+            <path d="M4 70 Q46 24 88 70 Z" fill="#f7a8b8" class="outline-soft" stroke-width="2.2" />
+            <ellipse cx="46" cy="70" rx="42" ry="8" fill="#fef3c7" />
+          </g>
+
+          <!-- Girl Matching Iced Matcha Latte -->
+          <g transform="translate(1292, 608)">
+            <ellipse cx="24" cy="80" rx="28" ry="6" fill="#523d35" opacity="0.4" />
+            <line x1="22" y1="14" x2="12" y2="-18" stroke="#22c55e" stroke-width="4.6" stroke-linecap="round" />
+            <line x1="21" y1="14" x2="11" y2="-18" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="4 4" stroke-linecap="round" />
+            <path d="M4 16 L44 16 L39 76 C38 80 10 80 9 76 Z" fill="url(#matchaLatteGrad)" stroke="#d1e7d3" stroke-width="2.2" />
+            <rect x="10" y="24" width="11" height="11" rx="2.5" fill="#ffffff" opacity="0.6" transform="rotate(-10 15 29)" />
+            <rect x="24" y="28" width="11" height="11" rx="2.5" fill="#ffffff" opacity="0.52" transform="rotate(14 29 33)" />
+            <circle cx="14" cy="48" r="1.4" fill="#ffffff" opacity="0.72" />
+            <circle cx="32" cy="54" r="1.2" fill="#ffffff" opacity="0.68" />
+            <ellipse cx="24" cy="16" rx="22" ry="5" fill="#ffffff" opacity="0.76" stroke="#cbd5e1" stroke-width="1.4" />
+          </g>
+
+          <g id="girlStudyDesk" transform="translate(970, 650)" opacity="0">
+            <rect x="0" y="12" width="196" height="72" rx="8" fill="#fff7ed" class="outline-soft" stroke-width="2.2" />
+            <line x1="98" y1="12" x2="98" y2="84" stroke="#cbd5e1" stroke-width="3" />
+            <line x1="18" y1="30" x2="80" y2="30" stroke="#94a3b8" stroke-width="2.2" />
+            <line x1="18" y1="44" x2="72" y2="44" stroke="#94a3b8" stroke-width="2.2" />
+            <line x1="114" y1="30" x2="176" y2="30" stroke="#94a3b8" stroke-width="2.2" />
+            <g id="girlDeskPhone" transform="translate(-52, 18)">
+              <rect x="0" y="0" width="38" height="60" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="2.2" />
+              <rect id="girlDeskPhoneScreen" x="4" y="5" width="30" height="50" rx="5" fill="#fef08a" opacity="0.2" />
+            </g>
+          </g>
+        </g>
+
+        <g opacity="0.6" filter="url(#fgBlur)" pointer-events="none">
+          <path d="M-12 780 Q44 744 82 812 Q32 820 -12 780 Z" fill="#1e3d33" />
+          <path d="M1612 778 Q1550 742 1518 812 Q1568 820 1612 778 Z" fill="#2b423a" />
+        </g>
+
+        <!-- NON-TEXT VISUAL EFFECTS IN SVG -->
+        <g id="locketSpark" opacity="0" pointer-events="none">
+          <circle cx="0" cy="0" r="32" fill="url(#locketGoldGlow)" />
+          <path d="M0 -15 L4.5 -4.5 L15 0 L4.5 4.5 L0 15 L-4.5 4.5 L-15 0 L-4.5 -4.5 Z" fill="#fffbeb" />
+        </g>
+        <text id="curiousMark" class="serif-title" x="1028" y="366" fill="#fde68a" font-size="48" font-weight="600" opacity="0">?</text>
+        <g id="ideaBulb" transform="translate(1038, 324)" opacity="0">
+          <circle cx="0" cy="0" r="22" fill="url(#locketGoldGlow)" />
+          <path d="M-8 6 A11 11 0 1 1 8 6 L6 14 L-6 14 Z" fill="#fef08a" stroke="#f59e0b" stroke-width="2" />
+        </g>
+
+        <!-- Crush Portrait Floating at world coords (675, 395) — nâu đen hair -->
+        <g id="crushPortrait" transform="translate(675, 395)" opacity="0">
+          <rect x="-66" y="-66" width="132" height="156" rx="26" fill="#1e293b" stroke="#fbbf24" stroke-width="3.2" />
+          <g clip-path="url(#clipCrushPhoto)">
+            <rect x="-56" y="-56" width="112" height="112" fill="#3a2a42" />
+            <circle cx="0" cy="-6" r="34" fill="#fce0d0" />
+            <path d="M-38 -16 C-36 -48 36 -48 38 -16 C28 -26 -28 -26 -38 -16 Z" fill="#2c1f1b" />
+            <path d="M-24 -36 Q0 -44 24 -36" fill="none" stroke="#523b32" stroke-width="3" stroke-linecap="round" opacity="0.55" />
+            <circle cx="-13" cy="-8" r="11" fill="none" stroke="#cbd5e1" stroke-width="2" />
+            <circle cx="13" cy="-8" r="11" fill="none" stroke="#cbd5e1" stroke-width="2" />
+            <path d="M-7 8 Q0 14 7 8" fill="none" stroke="#c76e74" stroke-width="2" stroke-linecap="round" />
+            <ellipse cx="0" cy="40" rx="34" ry="18" fill="#f3efe7" />
+            <rect x="26" y="18" width="18" height="28" rx="3" fill="url(#matchaLatteGrad)" />
+          </g>
+        </g>
+
+        <!-- Video Call Overlay -->
+        <g id="videoCallOverlay" opacity="0" pointer-events="none">
+          <rect x="165" y="118" width="1270" height="610" rx="28" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="3.5" />
+          <g transform="translate(800, 686)">
+            <rect x="-86" y="-22" width="172" height="44" rx="22" fill="rgba(15, 21, 38, 0.84)" stroke="rgba(255,255,255,0.16)" />
+            <circle cx="-48" cy="0" r="14" fill="rgba(255,255,255,0.12)" />
+            <text x="-48" y="5" text-anchor="middle" font-size="13">🎤</text>
+            <circle cx="0" cy="0" r="14" fill="rgba(255,255,255,0.12)" />
+            <text x="0" y="5" text-anchor="middle" font-size="13">📹</text>
+            <circle cx="48" cy="0" r="14" fill="rgba(255,255,255,0.12)" />
+            <text x="48" y="5" text-anchor="middle" font-size="13">📖</text>
+          </g>
+        </g>
+
+        <g id="endingParticles" pointer-events="none"></g>
+        <rect id="shutterFlash" x="0" y="0" width="1600" height="900" fill="#fffbeb" opacity="0" pointer-events="none" />
+      </g>
+
+      <rect x="0" y="0" width="1600" height="900" filter="url(#filmGrain)" pointer-events="none" />
+    </svg>
+
+    <!-- =================================================================
+         RESPONSIVE HTML/CSS UI LAYER (ALL TEXT, CARDS, BUBBLES, SUBTITLES)
+         ================================================================= -->
+    <div id="uiLayer">
+      <!-- Scene 1: FB -> IG -> Locket Add (avatars with nâu đen hair #2c1f1b) -->
+      <div id="fbProfileCard" class="social-card">
+        <div class="fb-banner"><div class="fb-f-badge">f</div></div>
+        <div class="fb-avatar-wrap">
+          <svg class="card-avatar" viewBox="0 0 64 64" style="border: 3px solid #18191a;">
+            <rect width="64" height="64" rx="32" fill="#3a2a42" />
+            <circle cx="32" cy="34" r="18" fill="#fce0d0" />
+            <path d="M12 31 C14 8 50 8 52 31 C43 22 21 22 12 31 Z" fill="#2c1f1b" />
+            <circle cx="25" cy="34" r="6" fill="none" stroke="#cbd5e1" stroke-width="1.6" />
+            <circle cx="39" cy="34" r="6" fill="none" stroke="#cbd5e1" stroke-width="1.6" />
+          </svg>
+        </div>
+        <div class="fb-body">
+          <div class="fb-name">Ng Ngoc Nhu Y</div>
+          <div class="fb-lock-box">🔒 Không có nút Kết bạn / Nhắn tin</div>
+          <div class="fb-tag-pill">Trang cá nhân giới hạn</div>
+        </div>
+      </div>
+
+      <div id="igProfileCard" class="social-card">
+        <div class="ig-brand">Instagram</div>
+        <div class="ig-header">
+          <div class="ig-ring">
+            <svg class="card-avatar" viewBox="0 0 64 64" style="width:3.1cqw; height:3.1cqw;">
+              <rect width="64" height="64" rx="32" fill="#3a2a42" />
+              <circle cx="32" cy="34" r="18" fill="#fce0d0" />
+              <path d="M12 31 C14 8 50 8 52 31 C43 22 21 22 12 31 Z" fill="#2c1f1b" />
+              <circle cx="25" cy="34" r="6" fill="none" stroke="#cbd5e1" stroke-width="1.6" />
+              <circle cx="39" cy="34" r="6" fill="none" stroke="#cbd5e1" stroke-width="1.6" />
+            </svg>
+          </div>
+          <div>
+            <div class="ig-name">Nhu Y/Helen</div>
+            <div class="ig-emoji">🍵✨</div>
+          </div>
+        </div>
+        <div id="igBioLink">🔗 locket.cam/Nhu Y...</div>
+        <div class="ig-grid">
+          <div class="ig-tile"></div>
+          <div class="ig-tile"></div>
+          <div class="ig-tile"></div>
+        </div>
+      </div>
+
+      <div id="locketAddCard" class="social-card">
+        <div class="lk-add-avatar">
+          <svg viewBox="0 0 64 64" style="width:100%; height:100%;">
+            <rect width="64" height="64" rx="32" fill="#3a2a42" />
+            <circle cx="32" cy="34" r="18" fill="#fce0d0" />
+            <path d="M12 31 C14 8 50 8 52 31 C43 22 21 22 12 31 Z" fill="#2c1f1b" />
+            <circle cx="25" cy="34" r="6" fill="none" stroke="#cbd5e1" stroke-width="1.6" />
+            <circle cx="39" cy="34" r="6" fill="none" stroke="#cbd5e1" stroke-width="1.6" />
+          </svg>
+        </div>
+        <div class="lk-add-title">Thêm bạn trên Locket</div>
+        <div id="locketAddBtn">
+          <span id="locketBtnRipple"></span>
+          <span id="locketAddBtnText">+ Gửi lời mời</span>
+        </div>
+      </div>
+
+      <div id="hesitateThought">Nên gửi không ta...?</div>
+
+      <!-- Locket Notification -->
+      <div id="locketNotif">
+        <div class="notif-icon">
+          <svg viewBox="0 0 24 24" style="width:1.45cqw; height:1.45cqw;" fill="#fffbeb">
+            <path d="M12 21s-7.5-4.6-7.5-10.2C4.5 7.4 7 5 9.8 5c1.5 0 2.2.8 2.2.8S12.7 5 14.2 5C17 5 19.5 7.4 19.5 10.8 19.5 16.4 12 21 12 21z" />
+          </svg>
+        </div>
+        <div>
+          <div class="notif-brand">LOCKET</div>
+          <div class="notif-msg">T T gửi lời mời kết bạn</div>
+        </div>
+      </div>
+
+      <!-- Matcha Polaroid Cards -->
+      <div id="locketCard1" class="matcha-card">
+        <div class="matcha-photo" style="background:#e0f2fe;">
+          <svg viewBox="0 0 120 108" style="width:100%; height:100%;">
+            <defs>
+              <linearGradient id="mCardGrad1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4e943d" />
+                <stop offset="40%" stop-color="#76bc5b" />
+                <stop offset="62%" stop-color="#cde6ba" />
+                <stop offset="100%" stop-color="#fffcf7" />
+              </linearGradient>
+            </defs>
+            <line x1="63" y1="36" x2="74" y2="14" stroke="#22c55e" stroke-width="5" stroke-linecap="round" />
+            <path d="M40 36 L80 36 L75 94 L45 94 Z" fill="url(#mCardGrad1)" stroke="#d1e7d3" stroke-width="2" />
+            <ellipse cx="60" cy="36" rx="20" ry="4.5" fill="#fff" opacity="0.8" />
+          </svg>
+        </div>
+        <div class="matcha-caption" style="color:#fef08a;">Matcha nè 🍵</div>
+      </div>
+
+      <div id="locketCard2" class="matcha-card">
+        <div class="matcha-photo" style="background:#1e1b33;">
+          <svg viewBox="0 0 120 108" style="width:100%; height:100%;">
+            <defs>
+              <linearGradient id="mCardGrad2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4e943d" />
+                <stop offset="40%" stop-color="#76bc5b" />
+                <stop offset="62%" stop-color="#cde6ba" />
+                <stop offset="100%" stop-color="#fffcf7" />
+              </linearGradient>
+            </defs>
+            <line x1="57" y1="36" x2="46" y2="14" stroke="#22c55e" stroke-width="5" stroke-linecap="round" />
+            <path d="M40 36 L80 36 L75 94 L45 94 Z" fill="url(#mCardGrad2)" stroke="#d1e7d3" stroke-width="2" />
+            <ellipse cx="60" cy="36" rx="20" ry="4.5" fill="#fff" opacity="0.8" />
+          </svg>
+        </div>
+        <div class="matcha-caption" style="color:#fbcfe8;">Trùng hợp ghê 🍵</div>
+      </div>
+
+      <!-- Catch-up Chat -->
+      <div id="firstCatchupLayer" class="chat-stack">
+        <div id="fcMsg1" class="chat-pill boy">Mình học chung cấp 3 với bạn.</div>
+        <div id="fcMsg2" class="chat-pill girl">.................</div>
+        <div id="fcMsg3" class="chat-pill boy">.................</div>
+        <div id="fcMsg4" class="chat-pill girl">Bạn chấm zalo cho mình yên tâm nha</div>
+      </div>
+
+      <!-- Scene 4: Locket Chat -->
+      <div id="locketChatLayer" class="chat-stack">
+        <div class="chat-badge">
+          <svg viewBox="0 0 24 24" style="width:1.05cqw; height:1.05cqw;" fill="#fbbf24">
+            <path d="M12 21s-7.5-4.6-7.5-10.2C4.5 7.4 7 5 9.8 5c1.5 0 2.2.8 2.2.8S12.7 5 14.2 5C17 5 19.5 7.4 19.5 10.8 19.5 16.4 12 21 12 21z" />
+          </svg>
+          <span>Locket Chat</span>
+        </div>
+        <div id="lkMsg1" class="chat-pill boy">Ủa cậu cũng mê Matcha Latte hả?</div>
+        <div id="lkMsg2" class="chat-pill girl">Ghiền luôn á 😄</div>
+        <div id="lkMsg3" class="chat-pill boy">Tui mới nhận được tín hiệu vũ trụ nè.</div>
+        <div id="lkMsg4" class="chat-pill girl">Trùng hợp thế tui cũng vậy.</div>
+      </div>
+
+      <!-- Scene 5: TikTok Follow, Streak & Chats -->
+      <div id="tiktokLayer">
+        <div id="tiktokHeaderCard">
+          <div class="tt-logo">♪</div>
+          <div id="ttFollowBtn">+ Follow</div>
+          <div id="ttStreakBadge">🔥 <span id="ttStreakNum">3</span></div>
+        </div>
+        <div id="ttVideoCard">
+          <div class="tt-video-thumb">
+            <svg viewBox="0 0 32 32" style="width:2.3cqw; height:2.3cqw;" fill="#ffffff" opacity="0.9">
+              <polygon points="10,6 10,26 26,16" />
+            </svg>
+          </div>
+          <div class="tt-video-cap">Video hài nè 😂</div>
+        </div>
+        <div id="ttChatStack">
+          <div id="ttChat1" class="tt-pill">Coi clip này cười xỉu 😂</div>
+          <div id="ttChat2" class="tt-pill">Hahaha giống tui ghê á 😆</div>
+          <div id="ttChat3" class="tt-pill">Wow cái cây hai màu mới thấy luôn.</div>
+        </div>
+      </div>
+
+      <!-- Scene 9: Confession -->
+      <div id="confessLayer">
+        <div id="typingBubble">
+          <span class="tdot"></span>
+          <span class="tdot"></span>
+          <span class="tdot"></span>
+        </div>
+        <div id="confessMsgBoy">Tui thích Như Ý lắm, làm bạn gái tui nheee</div>
+        <div id="confessMsgGirl">Ố kê ❤️</div>
+      </div>
+
+      <!-- Character Speech Bubbles -->
+      <div id="boyBubble" class="speech-bubble"></div>
+      <div id="girlBubble" class="speech-bubble"></div>
+
+      <!-- Subtitle Bar -->
+      <div id="subtitleBar"></div>
+    </div>
+  </div>
+
+  <!-- Discreet Corner Music Button & Frosted Panel -->
+  <button id="musicTrigger" type="button" aria-label="Chọn nhạc nền" title="Chọn nhạc (M)">♪</button>
+
+  <div id="musicPanel" role="dialog" aria-label="Bảng chọn nhạc nền">
+    <div class="mp-header">
+      <span class="mp-title">♪ Nhạc nền bộ phim</span>
+      <button id="audioPlayToggle" class="mp-play-btn" type="button">Tạm dừng</button>
+    </div>
+
+    <div class="mp-section">
+      <span class="mp-label">Nhạc sẵn có (Web Audio)</span>
+      <div class="mp-tracks">
+        <button class="mp-track-btn selected" data-track="lofi" type="button">
+          <span>Lo-fi Piano (Ấm áp)</span><span>♪</span>
+        </button>
+        <button class="mp-track-btn" data-track="guitar" type="button">
+          <span>Guitar Acoustic (Dịu dàng)</span><span>♫</span>
+        </button>
+        <button class="mp-track-btn" data-track="musicbox" type="button">
+          <span>Hộp nhạc (Nhẹ nhàng)</span><span>✧</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mp-section">
+      <span class="mp-label">Tải nhạc của bạn (.mp3, .m4a, .wav)</span>
+      <label class="mp-upload-label" for="audioFileInput">📁 Chọn file nhạc từ máy</label>
+      <input id="audioFileInput" type="file" accept="audio/*" />
+      <div id="uploadedFileName" class="mp-file-name"></div>
+    </div>
+
+    <div class="mp-section">
+      <span class="mp-label">Dán link nhạc trực tiếp (URL MP3)</span>
+      <div class="mp-url-row">
+        <input id="audioUrlInput" class="mp-url-input" type="url" placeholder="https://.../nhac.mp3" />
+        <button id="audioUrlPlayBtn" class="mp-url-btn" type="button">Phát</button>
+      </div>
+    </div>
+
+    <div class="mp-row">
+      <span style="font-size:11.5px; color:#cbd5e1;">Âm lượng</span>
+      <input id="volumeSlider" class="mp-slider" type="range" min="0" max="1" step="0.02" value="0.5" />
+      <label class="mp-toggle"><input id="sfxToggle" type="checkbox" checked /> SFX</label>
+    </div>
+
+    <div class="mp-tip">
+      Mẹo: đặt file <code>nhac.mp3</code> cùng thư mục với <code>index.html</code> để web tự phát bài đó khi gửi cho bạn ấy. (<code>M</code> mở/đóng nhạc, <code>Space</code> tạm dừng, <code>R</code> xem lại).
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. HYBRID AUDIO ENGINE (./nhac.mp3 AUTO-DETECT + 3 SYNTHS + FILE/URL)
+       ========================================================================= */
+    class HybridMusicEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.bgmGain = null;
+        this.sfxGain = null;
+        this.customAudio = new Audio();
+        this.customAudio.loop = true;
+        //this.customAudio.crossOrigin = "anonymous";
+        this.customAudio.preload = "auto";
+        this.loadingLocalMp3 = false;
+        this.currentBlobUrl = null;
+        this.mode = "synth";
+        this.track = "lofi";
+        this.isPlaying = true;
+        this.sfxEnabled = true;
+        this.volume = 0.5;
+        this.unlocked = false;
+        this.step = 0;
+        this.timerId = null;
+        this.triedAutoMp3 = false;
+
+        this.customAudio.addEventListener("error", () => {
+          if (this.mode === "custom") {
+            this.mode = "synth";
+            if (this.isPlaying && !this.timerId) this.startSynthLoop();
+          }
+        });
+      }
+
+      initContext() {
+        if (this.ctx) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.bgmGain = this.ctx.createGain();
+          this.sfxGain = this.ctx.createGain();
+          this.bgmGain.gain.value = this.volume * 0.42;
+          this.sfxGain.gain.value = 0.45;
+          this.bgmGain.connect(this.masterGain);
+          this.sfxGain.connect(this.masterGain);
+          this.masterGain.connect(this.ctx.destination);
+        } catch (e) {}
+      }
+
+      // unlock() {
+      //   this.initContext();
+      //   try {
+      //     if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+      //   } catch (e) {}
+      //   if (!this.unlocked) {
+      //     this.unlocked = true;
+      //     this.tryAutoLoadLocalMp3();
+      //   }
+      //   if (this.mode === "synth" && this.isPlaying && !this.timerId) this.startSynthLoop();
+      // }
+
+      // tryAutoLoadLocalMp3() {
+      //   if (this.triedAutoMp3) return;
+      //   this.triedAutoMp3 = true;
+      //   try {
+      //     this.customAudio.src = "./nhac.mp3";
+      //     this.customAudio.volume = this.volume;
+      //     const p = this.customAudio.play();
+      //     if (p && typeof p.then === "function") {
+      //       p.then(() => {
+      //         this.mode = "custom";
+      //         this.stopSynthLoop();
+      //         document.querySelectorAll(".mp-track-btn").forEach(b => b.classList.remove("selected"));
+      //         const fn = document.getElementById("uploadedFileName");
+      //         fn.textContent = "Đang phát: nhac.mp3 (cùng thư mục)";
+      //         fn.style.display = "block";
+      //       }).catch(() => {
+      //         this.mode = "synth";
+      //         if (this.isPlaying && !this.timerId) this.startSynthLoop();
+      //       });
+      //     }
+      //   } catch (e) {
+      //     this.mode = "synth";
+      //     if (this.isPlaying && !this.timerId) this.startSynthLoop();
+      //   }
+      // }
+unlock() {
+  this.initContext();
+  if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+  if (!this.unlocked) {
+    this.unlocked = true;
+    this.tryAutoLoadLocalMp3();
+    return;
+  }
+  if (!this.loadingLocalMp3 && this.mode === "synth" && this.isPlaying && !this.timerId) {
+    this.startSynthLoop();
+  }
+}
+
+tryAutoLoadLocalMp3() {
+  if (this.triedAutoMp3) return;
+  this.triedAutoMp3 = true;
+  this.loadingLocalMp3 = true;
+  this.customAudio.src = "./nhac.mp3";
+  this.customAudio.volume = this.volume;
+  const fn = document.getElementById("uploadedFileName");
+  const p = this.customAudio.play();
+  if (p && typeof p.then === "function") {
+    p.then(() => {
+      this.loadingLocalMp3 = false;
+      this.mode = "custom";
+      this.stopSynthLoop();
+      document.querySelectorAll(".mp-track-btn").forEach(b => b.classList.remove("selected"));
+      fn.textContent = "Đang phát: nhac.mp3 (cùng thư mục)";
+      fn.style.display = "block";
+      this.updatePlayButton();
+    }).catch((err) => {
+      this.loadingLocalMp3 = false;
+      console.warn("Không phát được ./nhac.mp3:", err);
+      fn.textContent = "Lỗi tải nhac.mp3: " + (err && err.name ? err.name : "kiểm tra tên/vị trí file");
+      fn.style.display = "block";
+      this.mode = "synth";
+      if (this.isPlaying && !this.timerId) this.startSynthLoop();
+    });
+  } else {
+    this.loadingLocalMp3 = false;
+  }
+}
+      setVolume(v) {
+        this.volume = Math.max(0, Math.min(1, parseFloat(v)));
+        try {
+          if (this.bgmGain && this.ctx) this.bgmGain.gain.setTargetAtTime(this.volume * 0.42, this.ctx.currentTime, 0.08);
+        } catch (e) {}
+        this.customAudio.volume = this.volume;
+      }
+
+      selectSynthTrack(name) {
+        this.track = name;
+        this.mode = "synth";
+        try { this.customAudio.pause(); } catch (e) {}
+        this.isPlaying = true;
+        this.unlock();
+        if (!this.timerId) this.startSynthLoop();
+        this.updatePlayButton();
+      }
+
+      playCustomSource(url, label, isBlob = false) {
+        this.unlock();
+        this.stopSynthLoop();
+        if (this.currentBlobUrl && this.currentBlobUrl !== url) {
+          try { URL.revokeObjectURL(this.currentBlobUrl); } catch (e) {}
+          this.currentBlobUrl = null;
+        }
+        if (isBlob) this.currentBlobUrl = url;
+        this.mode = "custom";
+        this.customAudio.src = url;
+        this.customAudio.volume = this.volume;
+        this.isPlaying = true;
+        try {
+          const p = this.customAudio.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(() => {
+              this.mode = "synth";
+              if (this.isPlaying && !this.timerId) this.startSynthLoop();
+            });
+          }
+        } catch (e) {}
+        const fn = document.getElementById("uploadedFileName");
+        fn.textContent = "Đang phát: " + label;
+        fn.style.display = "block";
+        document.querySelectorAll(".mp-track-btn").forEach(b => b.classList.remove("selected"));
+        this.updatePlayButton();
+      }
+
+      togglePlay() {
+        this.unlock();
+        this.isPlaying = !this.isPlaying;
+        if (this.mode === "custom") {
+          try {
+            if (this.isPlaying) this.customAudio.play().catch(() => {});
+            else this.customAudio.pause();
+          } catch (e) {}
+        } else {
+          if (this.isPlaying) this.startSynthLoop();
+          else this.stopSynthLoop();
+        }
+        this.updatePlayButton();
+      }
+
+      updatePlayButton() {
+        document.getElementById("audioPlayToggle").textContent = this.isPlaying ? "Tạm dừng" : "Phát nhạc";
+      }
+
+      stopSynthLoop() {
+        if (this.timerId) { clearTimeout(this.timerId); this.timerId = null; }
+      }
+
+      playNote(freq, time, dur, vol, type = "sine", dest = "bgm") {
+        if (!this.ctx || this.ctx.state !== "running") return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const filter = this.ctx.createBiquadFilter();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, time);
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(dest === "bgm" ? 1350 : 2800, time);
+          gain.gain.setValueAtTime(0.0001, time);
+          gain.gain.exponentialRampToValueAtTime(vol, time + 0.035);
+          gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(dest === "bgm" ? this.bgmGain : this.sfxGain);
+          osc.start(time);
+          osc.stop(time + dur + 0.05);
+        } catch (e) {}
+      }
+
+      startSynthLoop() {
+        this.stopSynthLoop();
+        const lofiChords = [
+          [174.61, 220.00, 261.63, 329.63],
+          [164.81, 196.00, 246.94, 293.66],
+          [146.83, 174.61, 220.00, 261.63],
+          [130.81, 164.81, 196.00, 246.94]
+        ];
+        const lofiMel = [523.25, 659.25, 587.33, 523.25, 440.00, 523.25, 493.88, 392.00];
+        const boxNotes = [523.25, 659.25, 783.99, 1046.50, 987.77, 783.99, 659.25, 587.33];
+        const tick = () => {
+          if (!this.isPlaying || this.mode !== "synth") return;
+          if (this.ctx && this.ctx.state === "running") {
+            const now = this.ctx.currentTime;
+            const chord = lofiChords[this.step % lofiChords.length];
+            if (this.track === "lofi") {
+              chord.forEach((f, i) => this.playNote(f, now + i * 0.05, 2.35, 0.22, "triangle", "bgm"));
+              this.playNote(lofiMel[(this.step * 2) % lofiMel.length], now + 0.45, 1.05, 0.16, "sine", "bgm");
+              this.playNote(lofiMel[(this.step * 2 + 1) % lofiMel.length], now + 1.35, 1.05, 0.14, "sine", "bgm");
+            } else if (this.track === "guitar") {
+              chord.forEach((f, i) => {
+                this.playNote(f, now + i * 0.28, 1.4, 0.24, "triangle", "bgm");
+                this.playNote(f * 2, now + 1.12 + i * 0.22, 0.9, 0.1, "sine", "bgm");
+              });
+            } else if (this.track === "musicbox") {
+              for (let i = 0; i < 4; i++) {
+                this.playNote(boxNotes[(this.step * 4 + i) % boxNotes.length], now + i * 0.55, 1.6, 0.16, "sine", "bgm");
+              }
+            }
+            this.step++;
+          }
+          this.timerId = setTimeout(tick, this.track === "musicbox" ? 2250 : 2500);
+        };
+        tick();
+      }
+
+      sfxChime() {
+        if (!this.sfxEnabled || !this.ctx || this.ctx.state !== "running") return;
+        const now = this.ctx.currentTime;
+        this.playNote(880, now, 0.35, 0.16, "sine", "sfx");
+        this.playNote(1174.66, now + 0.09, 0.45, 0.13, "sine", "sfx");
+      }
+
+      sfxPop() {
+        if (!this.sfxEnabled || !this.ctx || this.ctx.state !== "running") return;
+        const now = this.ctx.currentTime;
+        this.playNote(660, now, 0.08, 0.11, "sine", "sfx");
+        this.playNote(940, now + 0.04, 0.09, 0.08, "sine", "sfx");
+      }
+    }
+
+    const audio = new HybridMusicEngine();
+    ["pointerdown", "touchstart", "keydown"].forEach(evt => {
+      window.addEventListener(evt, () => audio.unlock(), { once: true, passive: true });
+    });
+
+    // Music Panel Wiring
+    const musicTrigger = document.getElementById("musicTrigger");
+    const musicPanel = document.getElementById("musicPanel");
+    function togglePanel(force) {
+      const open = force !== undefined ? force : !musicPanel.classList.contains("open");
+      musicPanel.classList.toggle("open", open);
+      musicTrigger.classList.toggle("active", open);
+    }
+    musicTrigger.addEventListener("click", (e) => { e.stopPropagation(); audio.unlock(); togglePanel(); });
+    document.addEventListener("click", (e) => {
+      if (!musicPanel.contains(e.target) && e.target !== musicTrigger) togglePanel(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+      if (e.key === "Escape") togglePanel(false);
+      if (e.key === "m" || e.key === "M") togglePanel();
+      if (e.key === "r" || e.key === "R") {
+        resetFilmState();
+        if (window.filmTL) window.filmTL.restart();
+      }
+      if (e.code === "Space" && window.filmTL) {
+        e.preventDefault();
+        if (window.filmTL.paused()) window.filmTL.resume();
+        else window.filmTL.pause();
+      }
+    });
+    document.getElementById("audioPlayToggle").addEventListener("click", () => audio.togglePlay());
+    document.querySelectorAll(".mp-track-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mp-track-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        document.getElementById("uploadedFileName").style.display = "none";
+        audio.selectSynthTrack(btn.dataset.track);
+      });
+    });
+    document.getElementById("audioFileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      audio.playCustomSource(URL.createObjectURL(file), file.name, true);
+    });
+    document.getElementById("audioUrlPlayBtn").addEventListener("click", () => {
+      const url = document.getElementById("audioUrlInput").value.trim();
+      if (!url) return;
+      audio.playCustomSource(url, "Link nhạc trực tiếp", false);
+    });
+    document.getElementById("volumeSlider").addEventListener("input", (e) => audio.setVolume(e.target.value));
+    document.getElementById("sfxToggle").addEventListener("change", (e) => { audio.sfxEnabled = e.target.checked; });
+
+    /* =========================================================================
+       2. SEAMLESS IK ARM HELPER
+       ========================================================================= */
+    function setArmPose(groupSel, s, e, w) {
+      const g = document.querySelector(groupSel);
+      if (!g) return;
+      g.querySelector(".upper").setAttribute("x1", s[0]); g.querySelector(".upper").setAttribute("y1", s[1]);
+      g.querySelector(".upper").setAttribute("x2", e[0]); g.querySelector(".upper").setAttribute("y2", e[1]);
+      g.querySelector(".lower").setAttribute("x1", e[0]); g.querySelector(".lower").setAttribute("y1", e[1]);
+      g.querySelector(".lower").setAttribute("x2", w[0]); g.querySelector(".lower").setAttribute("y2", w[1]);
+      g.querySelector(".hand").setAttribute("transform", `translate(${w[0]}, ${w[1]})`);
+    }
+    function animateArmPose(tl, time, groupSel, obj, target, dur = 0.55) {
+      tl.to(obj, {
+        ex: target.e[0], ey: target.e[1], wx: target.w[0], wy: target.w[1],
+        duration: dur, ease: "power2.inOut",
+        onUpdate: () => setArmPose(groupSel, obj.s, [obj.ex, obj.ey], [obj.wx, obj.wy])
+      }, time);
+    }
+
+    const boyArmLState = { s: [-74, 44], ex: -96, ey: 108, wx: -70, wy: 164 };
+    const boyArmRState = { s: [74, 44], ex: 96, ey: 106, wx: 42, wy: 118 };
+    const girlArmLState = { s: [-70, 46], ex: -92, ey: 104, wx: -40, wy: 118 };
+    const girlArmRState = { s: [70, 46], ex: 90, ey: 104, wx: 66, wy: 162 };
+
+    /* =========================================================================
+       3. EXPRESSIONS & PROCEDURAL AMBIENT MOTION
+       ========================================================================= */
+    const MOUTHS = {
+      boy: {
+        neutral: "M-11 -12 Q0 -8 11 -12",
+        hesitate: "M-9 -12 Q0 -14 9 -12",
+        smile: "M-13 -13 Q0 -2 13 -13",
+        laugh: "M-14 -14 Q0 2 14 -14 Q0 -10 -14 -14 Z",
+        talk: "M-10 -13 Q0 -4 10 -13 Q0 -9 -10 -13 Z"
+      },
+      girl: {
+        pout: "M-8 -11 Q0 -16 8 -11 Q0 -7 -8 -11 Z",
+        smile: "M-12 -13 Q0 -2 12 -13",
+        oh: "M-7 -12 Q0 -1 7 -12 Q0 -17 -7 -12 Z",
+        laugh: "M-15 -14 Q0 4 15 -14 Q0 -10 -15 -14 Z",
+        talk: "M-10 -13 Q0 -3 10 -13 Q0 -8 -10 -13 Z"
+      }
+    };
+    function setMouth(who, shape) {
+      const el = document.getElementById(who + "-mouth");
+      if (!el) return;
+      el.setAttribute("d", MOUTHS[who][shape]);
+      el.setAttribute("fill", (shape === "laugh" || shape === "oh" || shape === "talk" || shape === "pout") ? (who === "boy" ? "#d97578" : "#e67e85") : "none");
+    }
+
+    function sweepGlare(sel) {
+      if (window.gsap) gsap.fromTo(sel, { x: -24 }, { x: 42, duration: 0.85, ease: "power2.inOut" });
+    }
+
+    function startProceduralMotion() {
+      const moteLayer = document.getElementById("dustMotes");
+      moteLayer.innerHTML = "";
+      for (let i = 0; i < 22; i++) {
+        const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        const isLeft = i < 11;
+        c.setAttribute("cx", isLeft ? (80 + Math.random() * 440) : (1040 + Math.random() * 460));
+        c.setAttribute("cy", 120 + Math.random() * 520);
+        c.setAttribute("r", (1.2 + Math.random() * 1.8).toFixed(1));
+        c.setAttribute("opacity", (0.2 + Math.random() * 0.45).toFixed(2));
+        moteLayer.appendChild(c);
+        gsap.to(c, { y: "-=" + (30 + Math.random() * 45), x: "+=" + (Math.random() * 20 - 10), opacity: 0.1, duration: 5 + Math.random() * 5, repeat: -1, yoyo: true, ease: "sine.inOut", delay: Math.random() * 3 });
+      }
+      gsap.to(".willis-beacon", { opacity: 0.15, duration: 1.4, repeat: -1, yoyo: true, ease: "sine.inOut" });
+      document.querySelectorAll(".fairy-bulb").forEach((b, i) => {
+        gsap.to(b, { opacity: 0.45, duration: 1.5 + (i % 3) * 0.4, repeat: -1, yoyo: true, ease: "sine.inOut", delay: i * 0.25 });
+      });
+      gsap.to("#codeCursor", { opacity: 0, duration: 0.45, repeat: -1, yoyo: true, ease: "steps(1)" });
+      gsap.to("#vnBirds", { x: 80, y: -12, duration: 14, repeat: -1, ease: "none" });
+      gsap.to("#boy-breath", { y: -3.5, scaleY: 1.01, svgOrigin: "0 200", duration: 1.9, repeat: -1, yoyo: true, ease: "sine.inOut" });
+      gsap.to("#girl-breath", { y: -3.2, scaleY: 1.01, svgOrigin: "0 200", duration: 1.65, repeat: -1, yoyo: true, ease: "sine.inOut", delay: 0.65 });
+      gsap.to("#vnCurtain", { skewX: 1.6, svgOrigin: "68 86", duration: 3.6, repeat: -1, yoyo: true, ease: "sine.inOut" });
+      gsap.to("#chiCurtain", { skewX: -1.6, svgOrigin: "1532 86", duration: 4.1, repeat: -1, yoyo: true, ease: "sine.inOut" });
+      gsap.to("#vnClouds", { x: 24, duration: 9, repeat: -1, yoyo: true, ease: "sine.inOut" });
+      gsap.to("#chiClouds", { x: -24, duration: 9.5, repeat: -1, yoyo: true, ease: "sine.inOut" });
+
+      let t = 0;
+      function raf() {
+        t += 0.016;
+        const gSway = Math.sin(t * 1.4) * 1.4;
+        const gb = document.getElementById("girlBackHair");
+        if (gb) gb.setAttribute("transform", `skewX(${(gSway * 0.35).toFixed(2)})`);
+        const sOff = Math.sin(t * 2.1) * 2.2;
+        const sl = document.getElementById("boy-string-l");
+        const sr = document.getElementById("boy-string-r");
+        if (sl) sl.setAttribute("d", `M-14 28 Q${-17 + sOff} 48 ${-15 + sOff * 0.7} 70`);
+        if (sr) sr.setAttribute("d", `M14 28 Q${17 + sOff} 48 ${16 + sOff * 0.7} 68`);
+        requestAnimationFrame(raf);
+      }
+      requestAnimationFrame(raf);
+
+      function blinkLoop(lidL, lidR) {
+        const delay = (2.2 + Math.random() * 2.7) * 1000;
+        setTimeout(() => {
+          const double = Math.random() < 0.22;
+          const btl = gsap.timeline({ onComplete: () => blinkLoop(lidL, lidR) });
+          btl.to([lidL, lidR], { scaleY: 1, transformOrigin: "50% 0%", duration: 0.06, ease: "power1.in" })
+             .to([lidL, lidR], { scaleY: 0, transformOrigin: "50% 0%", duration: 0.11, ease: "power1.out" });
+          if (double) {
+            btl.to([lidL, lidR], { scaleY: 1, transformOrigin: "50% 0%", duration: 0.06, delay: 0.09 })
+               .to([lidL, lidR], { scaleY: 0, transformOrigin: "50% 0%", duration: 0.11 });
+          }
+        }, delay);
+      }
+      blinkLoop("#boy-lid-l", "#boy-lid-r");
+      blinkLoop("#girl-lid-l", "#girl-lid-r");
+    }
+
+    /* =========================================================================
+       4. EXACT 12-HOUR OPPOSITE SKY & LIGHTING CONTROLLER
+       ========================================================================= */
+    function get12HourState(mode) {
+      return {
+        vnDay_chiNight: {
+          vn:  { day: 1, sunset: 0, night: 0, sunrise: 0, sun: 0.96, sunY: 174, moon: 0, clouds: 0.9,  city: 0,    beam: 0.92, lamp: 0,    dayT: 0.28, sunT: 0,    nightS: 0,    fairy: 0.05 },
+          chi: { day: 0, sunset: 0, night: 1, sunrise: 0, sun: 0,    sunY: 260, moon: 1, clouds: 0,    city: 0.94, beam: 0,    lamp: 0.94, dayT: 0,    sunT: 0,    nightS: 0.46, fairy: 0.98 }
+        },
+        vnSunset_chiSunrise: {
+          vn:  { day: 0, sunset: 1, night: 0, sunrise: 0, sun: 0.85, sunY: 270, moon: 0, clouds: 0.35, city: 0.35, beam: 0.25, lamp: 0.25, dayT: 0,    sunT: 0.22, nightS: 0.14, fairy: 0.22 },
+          chi: { day: 0, sunset: 0, night: 0, sunrise: 1, sun: 0.8,  sunY: 268, moon: 0, clouds: 0.45, city: 0.2,  beam: 0.32, lamp: 0.15, dayT: 0.12, sunT: 0.12, nightS: 0.1,  fairy: 0.25 }
+        },
+        vnNight_chiDay: {
+          vn:  { day: 0, sunset: 0, night: 1, sunrise: 0, sun: 0,    sunY: 260, moon: 1, clouds: 0,    city: 0.9,  beam: 0,    lamp: 0.94, dayT: 0,    sunT: 0,    nightS: 0.46, fairy: 0.04 },
+          chi: { day: 1, sunset: 0, night: 0, sunrise: 0, sun: 0.95, sunY: 172, moon: 0, clouds: 0.88, city: 0,    beam: 0.9,  lamp: 0,    dayT: 0.24, sunT: 0,    nightS: 0,    fairy: 0.08 }
+        },
+        vnSunrise_chiSunset: {
+          vn:  { day: 0, sunset: 0, night: 0, sunrise: 1, sun: 0.88, sunY: 264, moon: 0, clouds: 0.5,  city: 0.15, beam: 0.45, lamp: 0.12, dayT: 0.16, sunT: 0.14, nightS: 0.06, fairy: 0.1 },
+          chi: { day: 0, sunset: 1, night: 0, sunrise: 0, sun: 0.88, sunY: 268, moon: 0, clouds: 0.35, city: 0.58, beam: 0.28, lamp: 0.46, dayT: 0,    sunT: 0.26, nightS: 0.16, fairy: 0.88 }
+        }
+      }[mode];
+    }
+    function apply12HourImmediate(mode) {
+      const s = get12HourState(mode);
+      gsap.set("#vnSkyDay", { opacity: s.vn.day }); gsap.set("#vnSkySunset", { opacity: s.vn.sunset });
+      gsap.set("#vnSkyNight", { opacity: s.vn.night }); gsap.set("#vnSkySunrise", { opacity: s.vn.sunrise });
+      gsap.set("#vnSun", { opacity: s.vn.sun, attr: { cy: s.vn.sunY } }); gsap.set("#vnMoonStars", { opacity: s.vn.moon });
+      gsap.set("#vnClouds", { opacity: s.vn.clouds }); gsap.set("#vnCityLights", { opacity: s.vn.city });
+      gsap.set("#vnSunBeam", { opacity: s.vn.beam }); gsap.set("#vnLampGlow", { opacity: s.vn.lamp });
+      gsap.set("#vnRoomDayTint", { opacity: s.vn.dayT }); gsap.set("#vnRoomSunsetTint", { opacity: s.vn.sunT });
+      gsap.set("#vnRoomNightShade", { opacity: s.vn.nightS });
+      gsap.set("#chiSkyDay", { opacity: s.chi.day }); gsap.set("#chiSkySunset", { opacity: s.chi.sunset });
+      gsap.set("#chiSkyNight", { opacity: s.chi.night }); gsap.set("#chiSkySunrise", { opacity: s.chi.sunrise });
+      gsap.set("#chiSun", { opacity: s.chi.sun, attr: { cy: s.chi.sunY } }); gsap.set("#chiMoonStars", { opacity: s.chi.moon });
+      gsap.set("#chiClouds", { opacity: s.chi.clouds }); gsap.set("#chiCityLights", { opacity: s.chi.city });
+      gsap.set("#chiSunBeam", { opacity: s.chi.beam }); gsap.set("#chiLampGlow", { opacity: s.chi.lamp });
+      gsap.set("#chiRoomDayTint", { opacity: s.chi.dayT }); gsap.set("#chiRoomSunsetTint", { opacity: s.chi.sunT });
+      gsap.set("#chiRoomNightShade", { opacity: s.chi.nightS }); gsap.set("#chiFairyLights", { opacity: s.chi.fairy });
+    }
+    function set12HourPhase(tl, time, mode, dur = 2.0) {
+      const s = get12HourState(mode);
+      ["Day", "Sunset", "Night", "Sunrise"].forEach(p => {
+        tl.to("#vnSky" + p, { opacity: s.vn[p.toLowerCase()], duration: dur }, time);
+        tl.to("#chiSky" + p, { opacity: s.chi[p.toLowerCase()], duration: dur }, time);
+      });
+      tl.to("#vnSun", { opacity: s.vn.sun, attr: { cy: s.vn.sunY }, duration: dur }, time);
+      tl.to("#vnMoonStars", { opacity: s.vn.moon, duration: dur }, time);
+      tl.to("#vnClouds", { opacity: s.vn.clouds, duration: dur }, time);
+      tl.to("#vnCityLights", { opacity: s.vn.city, duration: dur }, time);
+      tl.to("#vnSunBeam", { opacity: s.vn.beam, duration: dur }, time);
+      tl.to("#vnLampGlow", { opacity: s.vn.lamp, duration: dur }, time);
+      tl.to("#vnRoomDayTint", { opacity: s.vn.dayT, duration: dur }, time);
+      tl.to("#vnRoomSunsetTint", { opacity: s.vn.sunT, duration: dur }, time);
+      tl.to("#vnRoomNightShade", { opacity: s.vn.nightS, duration: dur }, time);
+      tl.to("#chiSun", { opacity: s.chi.sun, attr: { cy: s.chi.sunY }, duration: dur }, time);
+      tl.to("#chiMoonStars", { opacity: s.chi.moon, duration: dur }, time);
+      tl.to("#chiClouds", { opacity: s.chi.clouds, duration: dur }, time);
+      tl.to("#chiCityLights", { opacity: s.chi.city, duration: dur }, time);
+      tl.to("#chiSunBeam", { opacity: s.chi.beam, duration: dur }, time);
+      tl.to("#chiLampGlow", { opacity: s.chi.lamp, duration: dur }, time);
+      tl.to("#chiRoomDayTint", { opacity: s.chi.dayT, duration: dur }, time);
+      tl.to("#chiRoomSunsetTint", { opacity: s.chi.sunT, duration: dur }, time);
+      tl.to("#chiRoomNightShade", { opacity: s.chi.nightS, duration: dur }, time);
+      tl.to("#chiFairyLights", { opacity: s.chi.fairy, duration: dur }, time);
+    }
+
+    /* =========================================================================
+       5. RACE-CONDITION-FREE TIMELINE HELPERS FOR HTML OVERLAY
+       ========================================================================= */
+    const subBar = document.getElementById("subtitleBar");
+
+    function tlSub(tl, start, end, text) {
+      tl.call(() => { subBar.textContent = text; }, [], start);
+      tl.fromTo(subBar,
+        { opacity: 0, y: 6 },
+        { opacity: 1, y: 0, duration: 0.4, ease: "power2.out", immediateRender: false },
+        start
+      );
+      if (end !== null) {
+        tl.to(subBar, { opacity: 0, duration: 0.35, ease: "power2.in" }, end);
+      }
+    }
+
+    function tlBubble(tl, sel, start, end, text, leftPct, bottomPct) {
+      const el = document.querySelector(sel);
+      tl.call(() => {
+        el.textContent = text;
+        el.style.left = leftPct;
+        el.style.bottom = bottomPct;
+      }, [], start);
+      tl.fromTo(el,
+        { opacity: 0, y: 10, scale: 0.94 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "back.out(1.4)", immediateRender: false },
+        start
+      );
+      if (end !== null) {
+        tl.to(el, { opacity: 0, y: -6, duration: 0.3, ease: "power2.in" }, end);
+      }
+    }
+
+    function spawnWarmEndingLights() {
+      const layer = document.getElementById("endingParticles");
+      layer.innerHTML = "";
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        el.textContent = i % 3 === 0 ? "♡" : "✦";
+        el.setAttribute("x", 560 + Math.random() * 480);
+        el.setAttribute("y", 560 + Math.random() * 140);
+        el.setAttribute("fill", i % 2 === 0 ? "#fde68a" : "#fda4af");
+        el.setAttribute("font-size", 14 + Math.random() * 14);
+        el.setAttribute("opacity", "0");
+        layer.appendChild(el);
+        gsap.to(el, { y: 120 + Math.random() * 160, x: "+=" + (Math.random() * 60 - 30), opacity: 0.72, duration: 4.5 + Math.random() * 3.5, delay: Math.random() * 2.5, repeat: -1, yoyo: true, ease: "sine.inOut" });
+      }
+    }
+
+    /* =========================================================================
+       6. CLEAN REPLAY STATE RESET
+       ========================================================================= */
+    function resetFilmState() {
+      gsap.killTweensOf("#uiLayer *");
+      subBar.textContent = "";
+      document.getElementById("boyBubble").textContent = "";
+      document.getElementById("girlBubble").textContent = "";
+      gsap.set("#camera", { x: 0, y: 0, scale: 1, svgOrigin: "0 0" });
+
+      // Reset dynamic HTML labels
+      document.getElementById("locketAddBtnText").textContent = "+ Gửi lời mời";
+      document.getElementById("ttFollowBtn").textContent = "+ Follow";
+      document.getElementById("ttFollowBtn").style.backgroundColor = "#fe2c55";
+      document.getElementById("ttStreakNum").textContent = "3";
+      document.getElementById("endingParticles").innerHTML = "";
+
+      // Reset arms
+      boyArmLState.ex = -96; boyArmLState.ey = 108; boyArmLState.wx = -70; boyArmLState.wy = 164;
+      boyArmRState.ex = 96;  boyArmRState.ey = 106; boyArmRState.wx = 42;  boyArmRState.wy = 118;
+      girlArmLState.ex = -92; girlArmLState.ey = 104; girlArmLState.wx = -40; girlArmLState.wy = 118;
+      girlArmRState.ex = 90;  girlArmRState.ey = 104; girlArmRState.wx = 66;  girlArmRState.wy = 162;
+      setArmPose("#boy-arm-l", boyArmLState.s, [-96, 108], [-70, 164]);
+      setArmPose("#boy-arm-r", boyArmRState.s, [96, 106], [42, 118]);
+      setArmPose("#girl-arm-l", girlArmLState.s, [-92, 104], [-40, 118]);
+      setArmPose("#girl-arm-r", girlArmRState.s, [90, 104], [66, 162]);
+
+      // Reset character expressions & props
+      gsap.set("#boyHeadGroup, #girlHeadGroup", { rotation: 0, y: 0, svgOrigin: "0 0" });
+      gsap.set("#boy-brow-l", { attr: { d: "M-39 -66 Q-27 -71 -15 -66" } });
+      gsap.set("#boy-brow-r", { attr: { d: "M15 -66 Q27 -71 39 -66" } });
+      gsap.set("#girl-brow-l", { attr: { d: "M-35 -64 Q-25 -68 -14 -64" } });
+      gsap.set("#girl-brow-r", { attr: { d: "M14 -64 Q25 -68 35 -64" } });
+      gsap.set("#boy-blush", { opacity: 0.18 });
+      gsap.set("#girl-blush", { opacity: 0.26 });
+      gsap.set("#boy-eyes-normal, #girl-eyes-normal", { opacity: 1 });
+      gsap.set("#boy-eyes-happy, #girl-eyes-happy", { opacity: 0 });
+      gsap.set("#boy-phone-prop, #girl-phone-prop", { opacity: 1 });
+      gsap.set("#boy-pen-prop, #girl-pen-prop, #boy-book, #girl-book, #boy-headphones, #girl-headphones", { opacity: 0 });
+      gsap.set("#boy-book, #girl-book", { y: 0 });
+      gsap.set("#boyStudyDesk, #girlStudyDesk", { opacity: 0 });
+      gsap.set("#boyDeskPhoneScreen, #girlDeskPhoneScreen", { opacity: 0.2 });
+      gsap.set("#boyDeskPhone, #girlDeskPhone", { rotation: 0 });
+      setMouth("boy", "neutral");
+      setMouth("girl", "pout");
+
+      // Reset all HTML/SVG overlays
+      gsap.set([
+        "#subtitleBar", "#boyBubble", "#girlBubble",
+        "#fbProfileCard", "#igProfileCard", "#locketAddCard", "#hesitateThought",
+        "#locketNotif", "#locketBtnRipple", "#locketCard1", "#locketCard2",
+        "#firstCatchupLayer", "#fcMsg1", "#fcMsg2", "#fcMsg3", "#fcMsg4",
+        "#locketChatLayer", "#lkMsg1", "#lkMsg2", "#lkMsg3", "#lkMsg4",
+        "#tiktokLayer", "#ttStreakBadge", "#ttVideoCard", "#ttChat1", "#ttChat2", "#ttChat3",
+        "#typingBubble", "#confessMsgBoy", "#confessMsgGirl",
+        "#locketSpark", "#curiousMark", "#ideaBulb", "#crushPortrait", "#videoCallOverlay", "#shutterFlash"
+      ], { opacity: 0, clearProps: "y,x" });
+      gsap.set("#ttVideoCard", { x: 0 });
+      apply12HourImmediate("vnDay_chiNight");
+    }
+
+    /* =========================================================================
+       7. MASTER ~153.5s SLOW, COMFORTABLE CINEMATIC TIMELINE
+       ========================================================================= */
+    function buildFilm() {
+      apply12HourImmediate("vnDay_chiNight");
+      gsap.set("#camera", { x: 0, y: 0, scale: 1, svgOrigin: "0 0" });
+      const tl = gsap.timeline();
+
+      // ---------------------------------------------------------------------
+      // SCENE 1 (0.0s – 21.0s): FB -> IG -> HESITATE -> SEND
+      // ---------------------------------------------------------------------
+      tl.to("#camera", { scale: 1.25, x: -10, y: -90, svgOrigin: "0 0", duration: 1.2, ease: "power2.out" }, 0.2);
+      tl.call(() => setMouth("boy", "hesitate"), [], 0.2);
+      tlSub(tl, 0.4, 14.0, "Mình ghé qua Facebook cậu nhưng chẳng gửi được gì... Tình cờ thấy link Locket trên IG, phân vân mãi rồi vẫn bấm gửi.");
+
+      tl.fromTo("#fbProfileCard", { opacity: 0, y: 16, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "back.out(1.4)", immediateRender: false }, 0.6);
+      tl.to("#boy-brow-l", { attr: { d: "M-39 -62 Q-27 -66 -15 -70" }, duration: 0.45 }, 2.0);
+      tl.to("#boy-brow-r", { attr: { d: "M15 -70 Q27 -66 39 -62" }, duration: 0.45 }, 2.0);
+      tl.to("#fbProfileCard", { opacity: 0, y: -10, duration: 0.4 }, 4.9);
+
+      tl.call(() => audio.sfxPop(), [], 5.2);
+      tl.fromTo("#igProfileCard", { opacity: 0, y: 16, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "back.out(1.4)", immediateRender: false }, 5.2);
+      tl.call(() => { sweepGlare(".boy-glare"); audio.sfxChime(); setMouth("boy", "smile"); }, [], 6.4);
+      tl.to("#boy-brow-l", { attr: { d: "M-39 -71 Q-27 -78 -15 -71" }, duration: 0.4 }, 6.4);
+      tl.to("#boy-brow-r", { attr: { d: "M15 -71 Q27 -78 39 -71" }, duration: 0.4 }, 6.4);
+      tl.to("#igBioLink", { scale: 1.06, duration: 0.4, repeat: 1, yoyo: true }, 6.4);
+      tl.to("#igProfileCard", { opacity: 0, scale: 0.92, duration: 0.35 }, 9.4);
+
+      tl.fromTo("#locketAddCard", { opacity: 0, scale: 0.9, y: 12 }, { opacity: 1, scale: 1, y: 0, duration: 0.5, ease: "back.out(1.4)", immediateRender: false }, 9.7);
+      tl.fromTo("#hesitateThought", { opacity: 0, y: 10, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.4)", immediateRender: false }, 9.9);
+      tl.call(() => setMouth("boy", "hesitate"), [], 9.9);
+      tl.to("#boy-blush", { opacity: 0.65, duration: 0.6 }, 10.1);
+      animateArmPose(tl, 10.1, "#boy-arm-l", boyArmLState, { e: [-88, 60], w: [-46, -42] }, 0.65);
+      animateArmPose(tl, 10.4, "#boy-arm-r", boyArmRState, { e: [96, 100], w: [48, 102] }, 0.5);
+      animateArmPose(tl, 11.8, "#boy-arm-r", boyArmRState, { e: [96, 108], w: [42, 122] }, 0.45);
+      tl.to("#hesitateThought", { opacity: 0, duration: 0.3 }, 14.3);
+
+      tl.call(() => setMouth("boy", "smile"), [], 14.4);
+      animateArmPose(tl, 14.4, "#boy-arm-l", boyArmLState, { e: [-96, 108], w: [-70, 164] }, 0.55);
+      animateArmPose(tl, 14.4, "#boy-arm-r", boyArmRState, { e: [96, 98], w: [46, 104] }, 0.35);
+      tl.to("#locketAddBtn", { scale: 0.92, duration: 0.14, yoyo: true, repeat: 1 }, 14.5);
+      tl.call(() => { audio.sfxChime(); document.getElementById("locketAddBtnText").textContent = "Đã gửi ✓"; }, [], 14.6);
+      tl.fromTo("#locketBtnRipple", { opacity: 0.95, scale: 0.85 }, { opacity: 0, scale: 2.1, duration: 0.75, ease: "power2.out", immediateRender: false }, 14.6);
+      tl.to("#locketAddCard", { opacity: 0, scale: 0.92, duration: 0.4 }, 15.1);
+
+      tl.set("#locketSpark", { x: 650, y: 390, opacity: 1, scale: 0.65 }, 15.0);
+      tl.to("#locketSpark", { x: 1086, y: 538, scale: 1.15, duration: 2.2, ease: "power2.inOut" }, 15.1);
+      tl.to("#camera", { scale: 1.25, x: -390, y: -90, svgOrigin: "0 0", duration: 2.2, ease: "power2.inOut" }, 15.1);
+      tl.to("#locketSpark", { opacity: 0, duration: 0.3 }, 17.3);
+      tl.fromTo("#locketNotif", { opacity: 0, y: -14, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.4)", immediateRender: false }, 17.4);
+      tl.to("#locketNotif", { opacity: 0, y: -10, duration: 0.4 }, 21.8);
+
+      // ---------------------------------------------------------------------
+      // SCENES 2–3 (21.0s – 36.5s): CURIOUS POUT -> RECOGNIZE
+      // ---------------------------------------------------------------------
+      tlSub(tl, 21.2, 35.8, "Lúc ấy mình định giấu bạn ấy về tên mình");
+      tl.call(() => setMouth("girl", "pout"), [], 21.2);
+      tl.to("#girlHeadGroup", { rotation: -6, svgOrigin: "0 0", duration: 0.7, ease: "power2.inOut" }, 21.2);
+      tl.to("#girl-brow-l", { attr: { d: "M-35 -69 Q-25 -76 -14 -69" }, duration: 0.35 }, 21.2);
+      tl.to("#curiousMark", { opacity: 1, y: -8, duration: 0.45 }, 21.3);
+
+      tlBubble(tl, "#girlBubble", 21.3, 24.4, "Ủa... ai vậy ta?", "65%", "59%");
+      tlBubble(tl, "#girlBubble", 24.9, 28.0, "Sorry, but who are u", "65%", "59%");
+
+      tl.to("#camera", { scale: 1, x: 0, y: 0, svgOrigin: "0 0", duration: 1.0, ease: "power2.inOut" }, 28.3);
+      tl.to("#curiousMark", { opacity: 0, duration: 0.3 }, 28.3);
+      animateArmPose(tl, 28.5, "#boy-arm-l", boyArmLState, { e: [-110, 42], w: [-126, -12] }, 0.5);
+      tl.call(() => setMouth("boy", "laugh"), [], 28.6);
+      tlBubble(tl, "#boyBubble", 28.6, 35.6, "Mình là Lam Yên", "29%", "59.5%");
+
+      tl.call(() => { sweepGlare(".girl-glare"); audio.sfxChime(); setMouth("girl", "oh"); }, [], 31.2);
+      tl.to("#girlHeadGroup", { rotation: 0, svgOrigin: "0 0", duration: 0.5, ease: "back.out(1.4)" }, 31.2);
+      tl.to("#ideaBulb", { opacity: 1, scale: 1.15, duration: 0.4, ease: "back.out(1.5)" }, 31.3);
+      tl.to("#girl-eyes-normal", { opacity: 0, duration: 0.18 }, 31.6);
+      tl.to("#girl-eyes-happy", { opacity: 1, duration: 0.24 }, 31.6);
+      tl.call(() => setMouth("girl", "laugh"), [], 31.6);
+      tlBubble(tl, "#girlBubble", 31.6, 35.6, "Hình như mình chưa gặp nhau", "71%", "59.5%");
+
+      tl.to("#ideaBulb", { opacity: 0, duration: 0.35 }, 35.6);
+      animateArmPose(tl, 35.6, "#boy-arm-l", boyArmLState, { e: [-96, 108], w: [-70, 164] }, 0.55);
+
+      // ---------------------------------------------------------------------
+      // CATCH-UP CHAT (36.5s – 51.5s): 4-TURN CONVERSATION + WARM PAUSE
+      // ---------------------------------------------------------------------
+      tlSub(tl, 36.7, 50.8, "Nhưng mình không thể giấu được.");
+      tl.to("#firstCatchupLayer", { opacity: 1, duration: 0.4 }, 36.7);
+      tl.call(() => { setMouth("boy", "smile"); setMouth("girl", "smile"); }, [], 36.8);
+
+      tl.call(() => audio.sfxPop(), [], 37.1);
+      tl.fromTo("#fcMsg1", { opacity: 0, y: 12, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.4)", immediateRender: false }, 37.1);
+      tl.to("#boyHeadGroup", { rotation: 2.5, svgOrigin: "0 0", duration: 0.45, yoyo: true, repeat: 1 }, 37.2);
+
+      tl.call(() => { audio.sfxChime(); setMouth("girl", "laugh"); }, [], 40.0);
+      tl.fromTo("#fcMsg2", { opacity: 0, y: 12, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.4)", immediateRender: false }, 40.0);
+      tl.to("#girlHeadGroup", { rotation: -2.5, svgOrigin: "0 0", duration: 0.45, yoyo: true, repeat: 1 }, 40.1);
+
+      tl.call(() => { audio.sfxPop(); setMouth("boy", "laugh"); }, [], 42.9);
+      tl.fromTo("#fcMsg3", { opacity: 0, y: 12, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.4)", immediateRender: false }, 42.9);
+      tl.to("#boyHeadGroup", { rotation: 3, svgOrigin: "0 0", duration: 0.45, yoyo: true, repeat: 1 }, 43.0);
+
+      tl.call(() => { audio.sfxChime(); setMouth("girl", "laugh"); }, [], 45.8);
+      tl.to("#girl-blush", { opacity: 0.65, duration: 0.55 }, 45.8);
+      tl.fromTo("#fcMsg4", { opacity: 0, y: 12, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.4)", immediateRender: false }, 45.8);
+      tl.to("#girlHeadGroup", { rotation: -3, svgOrigin: "0 0", duration: 0.45, yoyo: true, repeat: 1 }, 45.9);
+
+      // Pause gently ~2.5s before fading out
+      tl.to("#firstCatchupLayer", { opacity: 0, duration: 0.5 }, 50.4);
+      tl.to("#boy-eyes-normal, #girl-eyes-normal", { opacity: 1, duration: 0.25 }, 50.7);
+      tl.to("#boy-eyes-happy, #girl-eyes-happy", { opacity: 0, duration: 0.25 }, 50.7);
+      tl.call(() => { setMouth("boy", "smile"); setMouth("girl", "smile"); }, [], 50.7);
+
+      // ---------------------------------------------------------------------
+      // SCENE 4 (51.5s – 71.5s): MATCHA LOCKET & LOCKET CHAT
+      // ---------------------------------------------------------------------
+      set12HourPhase(tl, 51.8, "vnSunset_chiSunrise", 7.0);
+      tlSub(tl, 51.8, 70.7, "Từ đó, tụi mình cứ rep Locket qua lại mỗi ngày — hai đầu trái đất mà thấy gần ghê.");
+
+      tl.call(() => audio.sfxPop(), [], 52.4);
+      tl.fromTo("#shutterFlash", { opacity: 0.45 }, { opacity: 0, duration: 0.35, immediateRender: false }, 52.4);
+      tl.fromTo("#locketCard1", { opacity: 0, y: 24, rotation: -6, scale: 0.86 }, { opacity: 1, y: 0, rotation: -4, scale: 1, duration: 0.6, ease: "back.out(1.4)", immediateRender: false }, 52.5);
+
+      tl.call(() => audio.sfxPop(), [], 54.7);
+      tl.fromTo("#shutterFlash", { opacity: 0.45 }, { opacity: 0, duration: 0.35, immediateRender: false }, 54.7);
+      tl.fromTo("#locketCard2", { opacity: 0, y: 24, rotation: 6, scale: 0.86 }, { opacity: 1, y: 0, rotation: 4, scale: 1, duration: 0.6, ease: "back.out(1.4)", immediateRender: false }, 54.8);
+
+      tl.to("#locketCard1, #locketCard2", { opacity: 0, y: -14, duration: 0.5 }, 58.5);
+
+      tl.to("#locketChatLayer", { opacity: 1, duration: 0.4 }, 59.1);
+      tl.to("#boy-eyes-normal, #girl-eyes-normal", { opacity: 0, duration: 0.2 }, 59.2);
+      tl.to("#boy-eyes-happy, #girl-eyes-happy", { opacity: 1, duration: 0.25 }, 59.2);
+      tl.to("#boy-blush, #girl-blush", { opacity: 0.72, duration: 0.5 }, 59.2);
+      tl.call(() => { setMouth("boy", "laugh"); setMouth("girl", "laugh"); }, [], 59.2);
+      tl.to("#boyHeadGroup", { rotation: 4.5, svgOrigin: "0 0", duration: 0.75, repeat: 13, yoyo: true, ease: "sine.inOut" }, 59.2);
+      tl.to("#girlHeadGroup", { rotation: -4.5, svgOrigin: "0 0", duration: 0.75, repeat: 13, yoyo: true, ease: "sine.inOut" }, 59.5);
+
+      tl.call(() => audio.sfxPop(), [], 59.3);
+      tl.fromTo("#lkMsg1", { opacity: 0, y: 12, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.4)", immediateRender: false }, 59.3);
+      tl.call(() => audio.sfxChime(), [], 62.1);
+      tl.fromTo("#lkMsg2", { opacity: 0, y: 12, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.4)", immediateRender: false }, 62.1);
+      tl.call(() => audio.sfxPop(), [], 64.9);
+      tl.fromTo("#lkMsg3", { opacity: 0, y: 12, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.4)", immediateRender: false }, 64.9);
+      tl.call(() => audio.sfxChime(), [], 67.7);
+      tl.fromTo("#lkMsg4", { opacity: 0, y: 12, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.4)", immediateRender: false }, 67.7);
+
+      tl.to("#locketChatLayer", { opacity: 0, duration: 0.45 }, 70.9);
+      tl.to("#boyHeadGroup, #girlHeadGroup", { rotation: 0, svgOrigin: "0 0", duration: 0.4 }, 70.9);
+
+      // ---------------------------------------------------------------------
+      // SCENE 5 (71.5s – 92.5s): TIKTOK FOLLOW, STREAK & HOURS
+      // ---------------------------------------------------------------------
+      set12HourPhase(tl, 72.0, "vnNight_chiDay", 9.5);
+      tlSub(tl, 71.8, 91.6, "Follow TikTok, giữ chuỗi lửa, gửi video rồi có hôm nhắn tin liền mấy tiếng đồng hồ.");
+
+      tl.to("#tiktokLayer", { opacity: 1, duration: 0.45 }, 71.8);
+      tl.call(() => {
+        audio.sfxChime();
+        const btn = document.getElementById("ttFollowBtn");
+        btn.textContent = "Bạn bè ✓";
+        btn.style.backgroundColor = "#334155";
+      }, [], 73.8);
+      tl.fromTo("#ttStreakBadge", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.6)", immediateRender: false }, 74.8);
+      [{ t: 78.2, n: "15" }, { t: 82.0, n: "20" }, { t: 86.2, n: "30" }].forEach(st => {
+        tl.call(() => {
+          document.getElementById("ttStreakNum").textContent = st.n;
+          gsap.fromTo("#ttStreakBadge", { scale: 1.2 }, { scale: 1, duration: 0.35, ease: "back.out(1.5)" });
+        }, [], st.t);
+      });
+
+      tl.fromTo("#ttVideoCard", { opacity: 0, x: "-9cqw", scale: 0.88 }, { opacity: 1, x: "9cqw", scale: 1, duration: 2.2, ease: "power2.inOut", immediateRender: false }, 75.5);
+      tl.to("#ttVideoCard", { x: "-9cqw", duration: 2.1, ease: "power2.inOut" }, 77.9);
+      tl.to("#ttVideoCard", { opacity: 0, scale: 0.85, duration: 0.45 }, 80.2);
+
+      tl.call(() => audio.sfxPop(), [], 81.2);
+      tl.fromTo("#ttChat1", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, immediateRender: false }, 81.2);
+      tl.call(() => audio.sfxPop(), [], 84.0);
+      tl.fromTo("#ttChat2", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, immediateRender: false }, 84.0);
+      tl.call(() => audio.sfxPop(), [], 86.8);
+      tl.fromTo("#ttChat3", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, immediateRender: false }, 86.8);
+      tl.to("#tiktokLayer", { opacity: 0, duration: 0.5 }, 91.5);
+
+      // ---------------------------------------------------------------------
+      // SCENE 6 (92.5s – 110.5s): STUDYING & LOCKET REPLY
+      // ---------------------------------------------------------------------
+      tlSub(tl, 92.7, 109.7, "Có lúc đang cắm đầu học, chỉ cần một thông báo Locket là cười ngay.");
+      tl.call(() => { setMouth("boy", "neutral"); setMouth("girl", "neutral"); }, [], 92.7);
+      tl.to("#boyStudyDesk, #girlStudyDesk, #boy-pen-prop, #girl-pen-prop", { opacity: 1, duration: 0.5 }, 92.7);
+      tl.to("#boy-phone-prop, #girl-phone-prop", { opacity: 0, duration: 0.25 }, 92.7);
+      tl.to("#boy-eyes-normal, #girl-eyes-normal", { opacity: 1, duration: 0.2 }, 92.7);
+      tl.to("#boy-eyes-happy, #girl-eyes-happy", { opacity: 0, duration: 0.2 }, 92.7);
+      tl.to("#boyHeadGroup, #girlHeadGroup", { rotation: 5, y: 4, svgOrigin: "0 0", duration: 0.6 }, 92.9);
+
+      animateArmPose(tl, 93.3, "#boy-arm-r", boyArmRState, { e: [90, 126], w: [46, 152] }, 0.45);
+      animateArmPose(tl, 94.1, "#boy-arm-r", boyArmRState, { e: [94, 124], w: [58, 154] }, 0.45);
+      animateArmPose(tl, 94.9, "#boy-arm-r", boyArmRState, { e: [90, 126], w: [46, 152] }, 0.45);
+      animateArmPose(tl, 93.3, "#girl-arm-l", girlArmLState, { e: [-88, 126], w: [-46, 152] }, 0.45);
+      animateArmPose(tl, 94.1, "#girl-arm-l", girlArmLState, { e: [-92, 124], w: [-58, 154] }, 0.45);
+      animateArmPose(tl, 94.9, "#girl-arm-l", girlArmLState, { e: [-88, 126], w: [-46, 152] }, 0.45);
+
+      tl.call(() => audio.sfxChime(), [], 96.5);
+      tl.to("#boyDeskPhoneScreen, #girlDeskPhoneScreen", { opacity: 0.95, duration: 0.2 }, 96.5);
+      tl.to("#boyDeskPhone, #girlDeskPhone", { rotation: 6, duration: 0.08, repeat: 5, yoyo: true }, 96.5);
+      tl.to("#boyHeadGroup, #girlHeadGroup", { rotation: 0, y: 0, svgOrigin: "0 0", duration: 0.45, ease: "back.out(1.4)" }, 97.0);
+      tl.to("#boy-pen-prop, #girl-pen-prop", { opacity: 0, duration: 0.2 }, 97.2);
+      tl.to("#boy-phone-prop, #girl-phone-prop", { opacity: 1, duration: 0.25 }, 97.3);
+      tl.call(() => { setMouth("boy", "laugh"); setMouth("girl", "laugh"); }, [], 97.5);
+
+      tlBubble(tl, "#boyBubble", 97.7, 103.5, "Hehe đang học nè", "29%", "59.5%");
+      tlBubble(tl, "#girlBubble", 98.3, 103.5, "Học vui nheeee", "71%", "59.5%");
+
+      tl.call(() => { setMouth("boy", "smile"); setMouth("girl", "smile"); }, [], 104.0);
+      tl.to("#boy-phone-prop, #girl-phone-prop", { opacity: 0, duration: 0.2 }, 104.0);
+      tl.to("#boy-pen-prop, #girl-pen-prop", { opacity: 1, duration: 0.25 }, 104.0);
+      tl.to("#boyHeadGroup, #girlHeadGroup", { rotation: 4, y: 4, svgOrigin: "0 0", duration: 0.55 }, 104.2);
+      tl.to("#boyStudyDesk, #girlStudyDesk, #boy-pen-prop, #girl-pen-prop", { opacity: 0, duration: 0.5 }, 109.7);
+      tl.to("#boy-phone-prop, #girl-phone-prop", { opacity: 1, duration: 0.25 }, 109.8);
+
+      // ---------------------------------------------------------------------
+      // SCENE 7 (110.5s – 122.0s): CRUSH
+      // ---------------------------------------------------------------------
+      tlSub(tl, 110.8, 121.0, "Rồi bạn ấy dần đặc biệt hơn đối với mình, ngoại lệ duy nhất.");
+      tl.to("#camera", { scale: 1.38, x: -12, y: -150, svgOrigin: "0 0", duration: 1.8, ease: "power2.inOut" }, 110.8);
+      tl.to("#boyHeadGroup", { rotation: 4, y: 0, svgOrigin: "0 0", duration: 0.8 }, 111.0);
+      tl.to("#boy-blush", { opacity: 0.88, duration: 1.2 }, 111.2);
+      animateArmPose(tl, 111.2, "#boy-arm-l", boyArmLState, { e: [-74, 118], w: [-28, 12] }, 0.65);
+      tl.fromTo("#crushPortrait", { opacity: 0, scale: 0.84, y: 18 }, { opacity: 1, scale: 1, y: 0, duration: 0.65, ease: "back.out(1.4)", immediateRender: false }, 111.5);
+      tlBubble(tl, "#boyBubble", 112.8, 120.8, "Dễ thương thật sự...", "37%", "63%");
+      tl.to("#crushPortrait", { opacity: 0, duration: 0.45 }, 120.9);
+
+      // ---------------------------------------------------------------------
+      // SCENE 8 (122.0s – 137.5s): VIDEO CALL "HỌC TIẾNG ANH"
+      // ---------------------------------------------------------------------
+      tl.to("#camera", { scale: 1, x: 0, y: 0, svgOrigin: "0 0", duration: 1.1, ease: "power2.inOut" }, 122.0);
+      tl.to("#videoCallOverlay, #boy-headphones, #girl-headphones, #boy-book, #girl-book", { opacity: 1, duration: 0.55 }, 122.3);
+      tl.to("#boy-phone-prop, #girl-phone-prop", { opacity: 0, duration: 0.2 }, 122.3);
+      tl.to("#girlHeadGroup", { rotation: 0, y: 0, svgOrigin: "0 0", duration: 0.45 }, 122.3);
+      animateArmPose(tl, 122.3, "#boy-arm-l", boyArmLState, { e: [-96, 108], w: [-70, 164] }, 0.5);
+
+      tlSub(tl, 122.5, 136.8, "Lấy lý do video call học tiếng Anh... mà hình như chủ yếu để được nhìn thấy và nghe giọng nhau.");
+      tl.call(() => setMouth("boy", "talk"), [], 122.9);
+      tlBubble(tl, "#boyBubble", 122.9, 126.1, "Hello bà nhaaa", "29%", "59.5%");
+
+      tl.call(() => setMouth("girl", "talk"), [], 126.5);
+      tlBubble(tl, "#girlBubble", 126.5, 129.7, "Hello my name is Như Ý.", "71%", "59.5%");
+
+      tl.call(() => setMouth("boy", "smile"), [], 130.1);
+      tlBubble(tl, "#boyBubble", 130.1, 133.3, "Hi, my name is Phước Tấn.", "29%", "59.5%");
+
+      tl.call(() => setMouth("girl", "laugh"), [], 133.7);
+      tlBubble(tl, "#girlBubble", 133.7, 136.8, "Ông cứ cười mãi thôi ấy.", "71%", "59.5%");
+
+      tl.to("#boy-book, #girl-book", { y: 40, opacity: 0, duration: 0.7 }, 134.2);
+      tl.to("#videoCallOverlay, #boy-headphones, #girl-headphones", { opacity: 0, duration: 0.6 }, 136.8);
+
+      // ---------------------------------------------------------------------
+      // SCENE 9 (137.5s – 153.5s): TEXT CONFESSION & YES
+      // ---------------------------------------------------------------------
+      set12HourPhase(tl, 137.5, "vnSunrise_chiSunset", 3.5);
+      tl.to("#boy-phone-prop, #girl-phone-prop", { opacity: 1, duration: 0.4 }, 137.7);
+      tlSub(tl, 137.9, 143.2, "Và rồi một ngày đẹp trời 8/12/2026.");
+
+      tl.to("#typingBubble", { opacity: 1, duration: 0.35 }, 139.9);
+      tl.to(".tdot", { y: -5, duration: 0.28, stagger: 0.12, repeat: 6, yoyo: true }, 140.0);
+      tl.to("#typingBubble", { opacity: 0, duration: 0.25 }, 143.3);
+
+      tl.call(() => audio.sfxPop(), [], 143.8);
+      tl.fromTo("#confessMsgBoy", { opacity: 0, y: 16, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.65, ease: "back.out(1.4)", immediateRender: false }, 143.8);
+      tl.to("#girl-blush", { opacity: 0.95, duration: 0.7 }, 145.8);
+      animateArmPose(tl, 145.8, "#girl-arm-r", girlArmRState, { e: [74, 118], w: [26, 22] }, 0.65);
+      tl.to("#girl-eyes-normal", { opacity: 0, duration: 0.18 }, 146.8);
+      tl.to("#girl-eyes-happy", { opacity: 1, duration: 0.25 }, 146.8);
+
+      tl.call(() => { audio.sfxChime(); setMouth("girl", "laugh"); setMouth("boy", "laugh"); spawnWarmEndingLights(); }, [], 147.6);
+      tl.fromTo("#confessMsgGirl", { opacity: 0, y: 16, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.65, ease: "back.out(1.5)", immediateRender: false }, 147.6);
+      tl.to("#boy-eyes-normal", { opacity: 0, duration: 0.2 }, 148.2);
+      tl.to("#boy-eyes-happy", { opacity: 1, duration: 0.25 }, 148.2);
+
+      tlSub(tl, 150.2, null, "Và câu chuyện của tụi mình bắt đầu từ đó.");
+
+      return tl;
+    }
+
+    // Graceful bootstrap in case GSAP CDN finishes loading slightly late
+    let filmStarted = false;
+    function bootFilm() {
+      if (filmStarted) return;
+      if (typeof window.gsap === "undefined") {
+        setTimeout(bootFilm, 60);
+        return;
+      }
+      filmStarted = true;
+      startProceduralMotion();
+      window.filmTL = buildFilm();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", bootFilm);
+    } else {
+      bootFilm();
+    }
+    window.addEventListener("load", bootFilm);
+  </script>
+</body>
+</html>
